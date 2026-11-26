@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { Markdown } from "@/components/markdown";
+import { StreamPlayer } from "@/components/stream-player";
+import { formatDate, SITE_URL } from "@/lib/site";
+import type { Post } from "@/lib/types";
+
+async function getPost(slug: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("posts").select("*").eq("slug", slug).maybeSingle();
+  return data as Post | null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) return {};
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: { canonical: `/blog/${post.slug}` },
+    robots: post.status === "published" ? undefined : { index: false },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.excerpt ?? undefined,
+      publishedTime: post.published_at ?? undefined,
+      images: post.cover_image_url ? [post.cover_image_url] : undefined,
+    },
+  };
+}
+
+export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) notFound();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.published_at,
+    dateModified: post.updated_at,
+    image: post.cover_image_url ?? undefined,
+    url: `${SITE_URL}/blog/${post.slug}`,
+    publisher: { "@type": "Organization", name: "RankCore AI LLC", url: "https://rankcore.ai" },
+  };
+
+  return (
+    <article className="shell max-w-3xl py-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {post.status !== "published" && (
+        <p className="mb-6 rounded-md border border-yellow-700 bg-yellow-950/40 px-3 py-2 text-sm text-yellow-200">Draft preview — only admins can see this.</p>
+      )}
+      <Link href="/blog" className="text-sm text-blue hover:underline">← All posts</Link>
+      <h1 className="mt-4 text-4xl md:text-5xl">{post.title}</h1>
+      <p className="mt-3 text-sm text-muted">
+        {formatDate(post.published_at ?? post.created_at)}
+        {post.tags.length > 0 && ` · ${post.tags.join(", ")}`}
+      </p>
+      {post.video_uid ? (
+        <div className="mt-8"><StreamPlayer videoUid={post.video_uid} title={post.title} /></div>
+      ) : post.cover_image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.cover_image_url} alt="" className="mt-8 w-full rounded-xl border border-line" />
+      ) : null}
+      <div className="mt-10"><Markdown>{post.content}</Markdown></div>
+      <div className="card mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-semibold">Want to go deeper?</p>
+          <p className="text-sm text-muted">Our step-by-step video courses turn these ideas into results.</p>
+        </div>
+        <Link href="/courses" className="btn">See courses</Link>
+      </div>
+    </article>
+  );
+}

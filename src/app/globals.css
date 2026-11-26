@@ -1,26 +1,72 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg: #090c13;
+  --ink: #f5f7ff;
+  --muted: #aab5c8;
+  --line: #273141;
+  --panel: #101620;
+  --blue: #8aa8ff;
+  --action: #b4c5ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-blue: var(--blue);
+  --color-action: var(--action);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
 }
+
+h1, h2, h3 { letter-spacing: -0.04em; line-height: 1.08; font-weight: 650; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.shell { width: min(1200px, calc(100% - 32px)); margin-inline: auto; }
+@media (min-width: 768px) { .shell { width: min(1200px, calc(100% - 96px)); } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 7px; padding: .7rem 1.05rem; min-height: 44px;
+  background: var(--action); color: #10172e; font-weight: 700; font-size: .9rem;
+  transition: background .18s, transform .18s;
+}
+.btn:hover { background: #d1dcff; transform: translateY(-1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid #3d4b65; }
+.btn-ghost:hover { background: #202d46; }
+.btn-danger { background: #3a1820; color: #ffb4c0; border: 1px solid #6b2a38; }
+.btn-danger:hover { background: #52202c; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.eyebrow { color: var(--blue); text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 650; }
+
+.field { display: grid; gap: .35rem; font-size: .88rem; color: #c3ccdf; }
+.input {
+  width: 100%; background: #0b1019; border: 1px solid var(--line); border-radius: 7px;
+  padding: .6rem .75rem; color: var(--ink); font: inherit;
+}
+.input:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: transparent; }
+textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; }
+
+.brand-mark {
+  flex: none; width: 34px; height: 34px;
+  background: url('/rankcore-hero.jpg') 54% 10% / 59px 59px no-repeat;
+  mix-blend-mode: lighten;
+}
+
+.prose-rc { --tw-prose-body: #c9d2e3; --tw-prose-headings: var(--ink); --tw-prose-links: var(--blue);
+  --tw-prose-bold: var(--ink); --tw-prose-code: #dbe4ff; --tw-prose-quotes: #c9d2e3;
+  --tw-prose-hr: var(--line); --tw-prose-bullets: var(--blue); --tw-prose-counters: var(--blue);
+  --tw-prose-pre-bg: #0b1019; --tw-prose-th-borders: var(--line); --tw-prose-td-borders: var(--line);
+  --tw-prose-quote-borders: var(--blue); --tw-prose-captions: var(--muted); }

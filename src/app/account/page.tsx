@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { getProfile, requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { CourseCard, Empty } from "@/components/cards";
+import type { Course } from "@/lib/types";
+
+export const metadata = { title: "My learning", robots: { index: false } };
+
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  const user = await requireUser("/account");
+  const profile = await getProfile();
+  const sp = await searchParams;
+  const supabase = await createClient();
+
+  const { data: enrollments } = await supabase
+    .from("enrollments")
+    .select("course_id, created_at, courses(id, slug, title, subtitle, cover_image_url, price_cents, currency, lessons(id))")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const lessonIds = (enrollments ?? []).flatMap((e) => ((e.courses as unknown as { lessons: { id: string }[] })?.lessons ?? []).map((l) => l.id));
+  const { data: progress } = lessonIds.length
+    ? await supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id).in("lesson_id", lessonIds)
+    : { data: [] };
+  const done = new Set((progress ?? []).map((p) => p.lesson_id));
+
+  return (
+    <div className="shell py-14">
+      {sp.updated && <p className="mb-6 rounded-md border border-line bg-panel px-4 py-3 text-sm">Password updated.</p>}
+      <p className="eyebrow mb-3">My learning</p>
+      <h1 className="text-4xl">Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}</h1>
+      <p className="mt-2 text-sm text-muted">Signed in as {user.email} · <Link href="/account/password" className="text-blue hover:underline">Change password</Link></p>
+
+      <div className="mt-10">
+        {enrollments?.length ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {enrollments.map((e) => {
+              const c = e.courses as unknown as Course & { lessons: { id: string }[] };
+              if (!c) return null;
+              const total = c.lessons.length;
+              const completed = c.lessons.filter((l) => done.has(l.id)).length;
+              const pct = total ? Math.round((completed / total) * 100) : 0;
+              return (
+                <div key={c.id} className="grid gap-3">
+                  <CourseCard course={c} lessons={total} />
+                  <div className="flex items-center gap-3 px-1 text-sm">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded bg-[#1b2333]"><div className="h-full bg-blue" style={{ width: `${pct}%` }} /></div>
+                    <span className="text-muted">{pct}%</span>
+                    <Link href={`/learn/${c.slug}`} className="text-blue hover:underline">{completed ? "Continue" : "Start"} →</Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <Empty>
+            You haven&apos;t enrolled in a course yet. <Link href="/courses" className="text-blue hover:underline">Browse courses →</Link>
+          </Empty>
+        )}
+      </div>
+    </div>
+  );
+}
