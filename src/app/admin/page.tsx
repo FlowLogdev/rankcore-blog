@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { streamConfigured } from "@/lib/stream";
+import { streamHealth } from "@/lib/stream";
 import { formatDate, formatPrice } from "@/lib/site";
 
 export default async function AdminHome() {
@@ -12,10 +12,11 @@ export default async function AdminHome() {
     supabase.from("enrollments").select("amount_cents, created_at, source, profiles(email), courses(title)").order("created_at", { ascending: false }).limit(200),
   ]);
   const revenue = (sales.data ?? []).filter((s) => s.source === "stripe").reduce((n, s) => n + (s.amount_cents ?? 0), 0);
+  const stream = await streamHealth();
   const checks = [
     { ok: Boolean(process.env.STRIPE_SECRET_KEY), label: "Stripe key" },
     { ok: Boolean(process.env.STRIPE_WEBHOOK_SECRET), label: "Stripe webhook secret" },
-    { ok: streamConfigured(), label: "Cloudflare Stream" },
+    { ok: stream.ok, label: `Cloudflare Stream (${stream.detail})` },
     { ok: Boolean(process.env.SUPABASE_SECRET_KEY), label: "Supabase secret key" },
   ];
 
@@ -46,7 +47,7 @@ export default async function AdminHome() {
       <div className="card p-5">
         <h2 className="text-lg">Setup checks</h2>
         <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
-          {checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} {c.label}{c.ok ? "" : " — not configured"}</li>)}
+          {checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} {c.label}{c.ok || c.label.includes("(") ? "" : " — not configured"}</li>)}
         </ul>
       </div>
       <div>

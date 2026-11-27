@@ -75,3 +75,23 @@ export async function getVideoDetails(videoUid: string) {
   };
   return json.result ?? null;
 }
+
+/** Live check used by the admin Setup panel: token valid, Stream enabled, permission OK. */
+export async function streamHealth(): Promise<{ ok: boolean; detail: string }> {
+  if (!streamConfigured()) return { ok: false, detail: "not configured" };
+  const { id, token } = account();
+  try {
+    const res = await fetch(`${API}/accounts/${id}/stream?limit=1`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    const json = (await res.json().catch(() => null)) as
+      | { success?: boolean; errors?: { code?: number; message?: string }[]; result?: unknown[] }
+      | null;
+    if (res.ok && json?.success) return { ok: true, detail: "connected" };
+    const err = json?.errors?.[0];
+    return { ok: false, detail: `HTTP ${res.status}${err ? ` — ${err.code}: ${err.message}` : ""}` };
+  } catch (e) {
+    return { ok: false, detail: e instanceof Error ? e.message : "request failed" };
+  }
+}
