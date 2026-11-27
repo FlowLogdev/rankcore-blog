@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { streamHealth } from "@/lib/stream";
+import { stripeHealth } from "@/lib/stripe";
 import { formatDate, formatPrice } from "@/lib/site";
 
 export default async function AdminHome() {
@@ -12,9 +13,9 @@ export default async function AdminHome() {
     supabase.from("enrollments").select("amount_cents, created_at, source, profiles(email), courses(title)").order("created_at", { ascending: false }).limit(200),
   ]);
   const revenue = (sales.data ?? []).filter((s) => s.source === "stripe").reduce((n, s) => n + (s.amount_cents ?? 0), 0);
-  const stream = await streamHealth();
+  const [stream, stripe] = await Promise.all([streamHealth(), stripeHealth()]);
   const checks = [
-    { ok: Boolean(process.env.STRIPE_SECRET_KEY), label: "Stripe key" },
+    { ok: stripe.ok, label: `Stripe key (${stripe.detail})` },
     { ok: Boolean(process.env.STRIPE_WEBHOOK_SECRET), label: "Stripe webhook secret" },
     { ok: stream.ok, label: `Cloudflare Stream (${stream.detail})` },
     { ok: Boolean(process.env.SUPABASE_SECRET_KEY), label: "Supabase secret key" },
