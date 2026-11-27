@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RankCore.AI Blog & Academy
 
-## Getting Started
+Source for **https://blog.rankcore.ai** — a free blog (articles, YouTube/video embeds, downloads, comments) and a paid video-course academy.
 
-First, run the development server:
+## Stack
+- **Next.js 16** (App Router, server actions) on **Vercel** (`flowlogdev-s-projects/rankcore-blog`)
+- **Supabase** (`rankcore-blog`): Auth, Postgres with RLS, Storage (`media`, `files` public; `course-files` private)
+- **Stripe Checkout** — one-time course purchases, fulfilled by webhook
+- **Cloudflare Stream** — video hosting with signed, expiring playback URLs
+- **Claude (Anthropic API)** — comment moderation bot, plus a multilingual word filter
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
+- `/admin` — WordPress-style editor (formatting toolbar, image/video/file uploads, YouTube embeds, unlimited length), courses & lessons, students & sales, comment moderation
+- Blog posts with a Downloads box; threaded comments (authors delete their own, admins delete threads)
+- Courses: sales page, Stripe checkout, gated lesson player, progress tracking, private lesson resources
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Embeds
+Put any of these on its own line in a post:
+- a YouTube link → embedded player
+- `[stream:VIDEO_UID]` → Cloudflare Stream video
+- a link to an `.mp4`/`.webm`/`.mov` file → inline video with download link
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
+1. `cp .env.example .env.local` and fill in values (see comments in the file).
+2. Apply `supabase/migrations/*.sql` in order to a new Supabase project.
+3. Supabase Auth → URL Configuration: Site URL `https://blog.rankcore.ai`, redirect `https://blog.rankcore.ai/auth/callback`.
+4. Stripe webhook → `https://blog.rankcore.ai/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`.
+5. `npm install && npm run dev`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Admins are granted automatically when `support@rankcore.ai` or `support@flowlog.dev` confirms their email (see `grant_owner_admin` in the migrations).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment variables
+| Name | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://blog.rankcore.ai` |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase public client |
+| `SUPABASE_SECRET_KEY` | Server-only: enrollments, comments, signed downloads |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`, `CLOUDFLARE_STREAM_CUSTOMER_CODE` | Video |
+| `ANTHROPIC_API_KEY` | AI comment moderation (optional; word filter always on) |
