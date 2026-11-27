@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Post } from "@/lib/types";
 import { savePost } from "@/app/admin/actions";
 import { ImageUpload } from "./image-upload";
-import { MarkdownEditor } from "./markdown-editor";
+import { PostBody } from "./post-body";
 import { VideoUpload } from "./video-upload";
 import { Submit } from "./submit";
 
@@ -13,8 +13,8 @@ export function PostForm({ post }: { post?: Post }) {
       <input type="hidden" name="id" value={post?.id ?? ""} />
       <div className="grid gap-5">
         <label className="field">Title<input className="input text-lg" name="title" defaultValue={post?.title} required /></label>
-        <label className="field">Excerpt (shown in lists and Google)<textarea className="input !min-h-20 !font-sans" name="excerpt" defaultValue={post?.excerpt ?? ""} maxLength={300} /></label>
-        <MarkdownEditor name="content" label="Content" defaultValue={post?.content} />
+        <label className="field">Short description (shown in lists and on Google)<textarea className="input !min-h-20 !font-sans" name="excerpt" defaultValue={post?.excerpt ?? ""} maxLength={300} /></label>
+        <PostBody content={post?.content} attachments={post?.attachments} />
       </div>
       <div className="grid content-start gap-5">
         <div className="card grid gap-3 p-4">
@@ -37,7 +37,7 @@ export function PostForm({ post }: { post?: Post }) {
         <label className="field">Tags (comma separated)<input className="input" name="tags" defaultValue={post?.tags.join(", ")} /></label>
         {published && <input type="hidden" name="published_at" value={post.published_at ?? ""} />}
         <ImageUpload name="cover_image_url" defaultValue={post?.cover_image_url} />
-        <VideoUpload name="video_uid" defaultValue={post?.video_uid} label="Featured video (optional)" />
+        <VideoUpload name="video_uid" defaultValue={post?.video_uid} label="Featured video at the top (optional)" />
       </div>
     </form>
   );

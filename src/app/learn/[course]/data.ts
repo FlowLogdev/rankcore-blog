@@ -8,7 +8,7 @@ export async function getCourseWithLessons(slug: string) {
   if (!course) return null;
   const { data: lessons } = await supabase
     .from("lessons")
-    .select("id, course_id, title, description, video_uid, duration_seconds, position, is_preview")
+    .select("id, course_id, title, description, video_uid, duration_seconds, position, is_preview, attachments")
     .eq("course_id", course.id)
     .order("position");
   return { course: course as Course, lessons: (lessons ?? []) as Lesson[] };

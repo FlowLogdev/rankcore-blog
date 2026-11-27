@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { grantEnrollment } from "@/lib/enroll";
 import { getVideoDetails, streamConfigured } from "@/lib/stream";
 import { slugify } from "@/lib/site";
+import { parseAttachments } from "@/lib/embeds";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const orNull = (v: string) => (v === "" ? null : v);
@@ -35,6 +36,7 @@ export async function savePost(formData: FormData) {
     cover_image_url: orNull(str(formData, "cover_image_url")),
     video_uid: orNull(str(formData, "video_uid")),
     tags: str(formData, "tags").split(",").map((t) => t.trim()).filter(Boolean),
+    attachments: parseAttachments(formData.get("attachments"), `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/files/`),
   };
   if (intent === "publish") {
     row.status = "published";
@@ -132,6 +134,7 @@ export async function saveLesson(formData: FormData) {
     description: String(formData.get("description") ?? ""),
     video_uid,
     is_preview: formData.get("is_preview") === "on",
+    attachments: parseAttachments(formData.get("attachments")).map(({ name, path, size, type }) => ({ name, path, size, type })),
     duration_seconds: await durationFor(video_uid),
   };
 

@@ -5,6 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { formatDate, SITE_URL } from "@/lib/site";
+import { getProfile } from "@/lib/auth";
+import { Downloads } from "@/components/downloads";
+import { parseAttachments } from "@/lib/embeds";
+import { Comments } from "./comments";
 import type { Post } from "@/lib/types";
 
 async function getPost(slug: string) {
@@ -36,6 +40,10 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
+  const profile = await getProfile();
+  const downloads = parseAttachments(post.attachments)
+    .filter((a) => a.url)
+    .map((a) => ({ ...a, href: `${a.url}?download=${encodeURIComponent(a.name)}` }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,6 +76,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         <img src={post.cover_image_url} alt="" className="mt-8 w-full rounded-xl border border-line" />
       ) : null}
       <div className="mt-10"><Markdown>{post.content}</Markdown></div>
+      <Downloads files={downloads} />
       <div className="card mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-semibold">Want to go deeper?</p>
@@ -75,6 +84,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         </div>
         <Link href="/courses" className="btn">See courses</Link>
       </div>
+      {post.status === "published" && <Comments postId={post.id} slug={post.slug} profile={profile} />}
     </article>
   );
 }

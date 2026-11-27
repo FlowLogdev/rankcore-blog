@@ -7,6 +7,9 @@ import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration } from "@/lib/site";
 import { getCompleted, getCourseWithLessons } from "../data";
 import { toggleComplete } from "./actions";
+import { Downloads } from "@/components/downloads";
+import { parseAttachments } from "@/lib/embeds";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -32,6 +35,16 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
   const next = lessons[index + 1];
   const path = `/learn/${slug}/${lessonId}`;
   const isDone = done.has(lesson.id);
+
+  // Private resources: short-lived signed links, generated only after the access gate above.
+  const resources = parseAttachments(lesson.attachments);
+  const signed = resources.length
+    ? await createAdminClient().storage.from("course-files").createSignedUrls(resources.map((r) => r.path), 3600)
+    : { data: [] };
+  const files = resources.flatMap((r, i) => {
+    const url = signed.data?.[i]?.signedUrl;
+    return url ? [{ ...r, href: `${url}&download=${encodeURIComponent(r.name)}` }] : [];
+  });
   const pct = lessons.length ? Math.round((done.size / lessons.length) * 100) : 0;
 
   return (
@@ -63,6 +76,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
           </div>
         </div>
         {lesson.description && <div className="mt-10"><Markdown>{lesson.description}</Markdown></div>}
+        <Downloads title="Lesson resources" files={files} />
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">

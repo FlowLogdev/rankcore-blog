@@ -14,6 +14,7 @@ export type Post = {
   cover_image_url: string | null;
   video_uid: string | null;
   tags: string[];
+  attachments: import("./embeds").Attachment[];
   status: "draft" | "published";
   published_at: string | null;
   created_at: string;
@@ -43,6 +44,7 @@ export type Lesson = {
   duration_seconds: number | null;
   position: number;
   is_preview: boolean;
+  attachments?: import("./embeds").Attachment[];
 };
 
 export type Enrollment = {

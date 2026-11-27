@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Nearly every page reads the login session, so use the classic dynamic model.
   cacheComponents: false,
+  experimental: {
+    // Long posts (20k+ characters) are submitted through server actions.
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

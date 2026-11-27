@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Course } from "@/lib/types";
 import { saveCourse } from "@/app/admin/actions";
 import { ImageUpload } from "./image-upload";
-import { MarkdownEditor } from "./markdown-editor";
+import { RichEditor } from "./rich-editor";
 import { VideoUpload } from "./video-upload";
 import { Submit } from "./submit";
 
@@ -14,7 +14,7 @@ export function CourseForm({ course }: { course?: Course }) {
       <div className="grid gap-5">
         <label className="field">Course title<input className="input text-lg" name="title" defaultValue={course?.title} required /></label>
         <label className="field">Subtitle (one-line promise)<input className="input" name="subtitle" defaultValue={course?.subtitle ?? ""} /></label>
-        <MarkdownEditor name="description" label="Sales page description (what they'll learn, who it's for…)" defaultValue={course?.description} rows={14} />
+        <RichEditor name="description" label="Sales page description (what they'll learn, who it's for…)" defaultValue={course?.description} rows={14} bucket="media" />
       </div>
       <div className="grid content-start gap-5">
         <div className="card grid gap-3 p-4">
