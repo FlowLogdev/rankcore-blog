@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Course, Post } from "@/lib/types";
-import { formatDate, formatPrice } from "@/lib/site";
+import { PublishedTime } from "@/components/published-time";
+import { formatPrice } from "@/lib/site";
 
 function Cover({ src, label }: { src: string | null; label: string }) {
   return src ? (
@@ -19,8 +20,8 @@ export function PostCard({ post }: { post: Pick<Post, "slug" | "title" | "excerp
       <Cover src={post.cover_image_url} label="RankCore Blog" />
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-xs text-muted">
-          {formatDate(post.published_at)}
-          {post.video_uid ? " · Video" : ""}
+          <PublishedTime iso={post.published_at} />
+          {post.video_uid ? `${post.published_at ? " · " : ""}Video` : null}
         </p>
         <h3 className="text-xl group-hover:text-blue">{post.title}</h3>
         {post.excerpt && <p className="line-clamp-3 text-sm text-muted">{post.excerpt}</p>}
