@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
-import { formatDate, SITE_URL } from "@/lib/site";
+import { PublishedTime } from "@/components/published-time";
+import { SITE_URL } from "@/lib/site";
 import { getProfile } from "@/lib/auth";
 import { Downloads } from "@/components/downloads";
 import { parseAttachments } from "@/lib/embeds";
@@ -66,7 +67,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <Link href="/blog" className="text-sm text-blue hover:underline">← All posts</Link>
       <h1 className="mt-4 text-4xl md:text-5xl">{post.title}</h1>
       <p className="mt-3 text-sm text-muted">
-        {formatDate(post.published_at ?? post.created_at)}
+        <PublishedTime iso={post.published_at ?? post.created_at} />
         {post.tags.length > 0 && ` · ${post.tags.join(", ")}`}
       </p>
       {post.video_uid ? (

@@ -1,31 +1,56 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Empty, PostCard } from "@/components/cards";
-import type { Post } from "@/lib/types";
+import { Pagination } from "@/components/pagination";
+import { blogPagePath, isPageInRange, parsePageParam, totalPagesFor } from "@/lib/pagination";
+import { getPublishedPostsPage } from "@/lib/posts";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Articles and video tutorials on AI, SEO and growth.",
-  alternates: { canonical: "/blog" },
-};
+const description = "Articles and video tutorials on AI, SEO and growth.";
 
-export default async function BlogIndex() {
-  const supabase = await createClient();
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("slug, title, excerpt, cover_image_url, published_at, video_uid")
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
+export async function generateMetadata({ searchParams }: PageProps<"/blog">): Promise<Metadata> {
+  const page = parsePageParam((await searchParams).page);
+  if (page === null) return { title: "Blog", robots: { index: false } };
+
+  const { total } = await getPublishedPostsPage(page);
+  const totalPages = totalPagesFor(total);
+  if (!isPageInRange(page, total)) return { title: "Blog", robots: { index: false } };
+
+  return {
+    title: page > 1 ? `Blog, page ${page}` : "Blog",
+    description,
+    alternates: { canonical: blogPagePath(page) },
+    pagination: {
+      previous: page > 1 ? blogPagePath(page - 1) : null,
+      next: page < totalPages ? blogPagePath(page + 1) : null,
+    },
+  };
+}
+
+export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
+  const raw = (await searchParams).page;
+  const page = parsePageParam(raw);
+  if (page === null) notFound();
+  // ?page=1 duplicates /blog. Send it to the canonical list.
+  if (raw !== undefined && page === 1) permanentRedirect("/blog");
+
+  const { posts, total } = await getPublishedPostsPage(page);
+  const totalPages = totalPagesFor(total);
+  if (!isPageInRange(page, total)) notFound();
 
   return (
     <div className="shell py-14">
       <p className="eyebrow mb-3">Blog</p>
       <h1 className="text-4xl md:text-6xl">Articles &amp; video tutorials</h1>
       <div className="mt-10">
-        {posts?.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => <PostCard key={p.slug} post={p as Post} />)}
-          </div>
+        {posts.length ? (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((p) => (
+                <PostCard key={p.slug} post={p} />
+              ))}
+            </div>
+            <Pagination page={page} totalPages={totalPages} hrefFor={blogPagePath} label="Posts" />
+          </>
         ) : (
           <Empty>No posts yet — check back soon.</Empty>
         )}
