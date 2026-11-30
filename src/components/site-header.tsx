@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getProfile } from "@/lib/auth";
+import { BlogPresence } from "./blog-presence";
 import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader() {
@@ -38,6 +39,7 @@ export async function SiteHeader() {
           )}
         </div>
         <MobileNav links={links} signedIn={Boolean(profile)} />
+        <BlogPresence signedIn={Boolean(profile)} />
       </div>
     </header>
   );
