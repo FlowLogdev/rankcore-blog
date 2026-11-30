@@ -19,16 +19,18 @@ export function Pagination({
   hrefFor: (page: number) => string;
   label?: string;
 }) {
-  if (totalPages <= 1) return null;
+  if (totalPages < 1) return null;
+  const summary = `Page ${page} of ${totalPages}`;
+  if (totalPages === 1) {
+    return <p className="mt-8 text-center text-sm text-muted">{summary}</p>;
+  }
   const prev = page > 1 ? hrefFor(page - 1) : null;
   const next = page < totalPages ? hrefFor(page + 1) : null;
   const items = visiblePages(page, totalPages);
 
   return (
-    <nav aria-label={label} className="mt-12 flex flex-wrap items-center justify-center gap-2">
-      <p className="sr-only">
-        Page {page} of {totalPages}
-      </p>
+    <nav aria-label={label} className="mt-8 flex flex-wrap items-center justify-center gap-2">
+      <p className="mb-1 w-full text-center text-sm text-muted">{summary}</p>
       {prev ? (
         <Link href={prev} rel="prev" className={edgeLink}>
           Prev

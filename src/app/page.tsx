@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CourseCard, Empty, PostCard } from "@/components/cards";
+import { totalPagesFor } from "@/lib/pagination";
 import type { Course, Post } from "@/lib/types";
 
 
 export default async function Home() {
   const supabase = await createClient();
-  const [{ data: posts }, { data: courses }] = await Promise.all([
+  const [{ data: posts, count: postCount }, { data: courses }] = await Promise.all([
     supabase
       .from("posts")
-      .select("slug, title, excerpt, cover_image_url, published_at, video_uid")
+      .select("slug, title, excerpt, cover_image_url, published_at, video_uid", { count: "exact" })
       .eq("status", "published")
       .order("published_at", { ascending: false })
       .limit(6),
@@ -20,6 +21,7 @@ export default async function Home() {
       .order("created_at", { ascending: false })
       .limit(3),
   ]);
+  const blogPages = totalPagesFor(postCount ?? 0);
 
   return (
     <>
@@ -70,9 +72,19 @@ export default async function Home() {
           <Link href="/blog" className="text-sm text-blue hover:underline">All posts →</Link>
         </div>
         {posts?.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => <PostCard key={p.slug} post={p as Post} />)}
-          </div>
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((p) => <PostCard key={p.slug} post={p as Post} />)}
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link href="/blog" className="btn btn-ghost">Browse all posts →</Link>
+              {postCount !== null && blogPages > 0 && (
+                <p className="text-sm text-muted">
+                  {postCount} {postCount === 1 ? "post" : "posts"} · {blogPages} {blogPages === 1 ? "page" : "pages"}
+                </p>
+              )}
+            </div>
+          </>
         ) : (
           <Empty>The first posts are on their way.</Empty>
         )}
