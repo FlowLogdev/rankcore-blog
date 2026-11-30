@@ -32,5 +32,10 @@ export function slugify(input: string) {
 /** Only allow same-site relative redirects (prevents open redirects). */
 export function safeNext(next: string | null | undefined, fallback = "/account") {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
+  const origin = "https://rankcore.invalid";
+  try {
+    return new URL(next, origin).origin === origin ? next : fallback;
+  } catch {
+    return fallback;
+  }
 }
