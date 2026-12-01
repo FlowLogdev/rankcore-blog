@@ -1,14 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-export function MobileNav({ links, signedIn }: { links: { href: string; label: string }[]; signedIn: boolean }) {
+export function MobileNav({
+  links,
+  signedIn,
+  children,
+}: {
+  links: { href: string; label: string }[];
+  signedIn: boolean;
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
-        className="rounded-md border border-line px-3 py-1.5 text-sm"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line px-3 text-sm"
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen((o) => !o)}
@@ -33,6 +41,7 @@ export function MobileNav({ links, signedIn }: { links: { href: string; label: s
                 <Link href="/signup" className="btn mt-2" onClick={() => setOpen(false)}>Create account</Link>
               </>
             )}
+            {children ? <div className="mt-3 border-t border-line pt-3">{children}</div> : null}
           </div>
         </div>
       )}

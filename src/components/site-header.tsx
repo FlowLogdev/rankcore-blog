@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getProfile } from "@/lib/auth";
 import { BlogPresence } from "./blog-presence";
 import { MobileNav } from "./mobile-nav";
+import { SocialLinks } from "./social-links";
 
 export async function SiteHeader() {
   const profile = await getProfile();
@@ -18,15 +19,16 @@ export async function SiteHeader() {
           <span className="brand-mark" aria-hidden="true" />
           <span>
             RankCore<span className="text-blue">.AI</span>
-            <span className="ml-2 text-xs font-semibold tracking-normal text-muted">Blog &amp; Academy</span>
+            <span className="ml-2 hidden text-xs font-semibold tracking-normal text-muted xl:inline">Blog &amp; Academy</span>
           </span>
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-8 text-[.9rem] text-[#c3ccdf] md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-8 text-[.9rem] text-[#c3ccdf] lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-blue">{l.label}</Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
+          <SocialLinks compact />
           {profile ? (
             <form action="/auth/signout" method="post">
               <button className="btn btn-ghost !min-h-9 !py-1.5 text-sm">Sign out</button>
@@ -38,7 +40,9 @@ export async function SiteHeader() {
             </>
           )}
         </div>
-        <MobileNav links={links} signedIn={Boolean(profile)} />
+        <MobileNav links={links} signedIn={Boolean(profile)}>
+          <SocialLinks />
+        </MobileNav>
         <BlogPresence signedIn={Boolean(profile)} />
       </div>
     </header>

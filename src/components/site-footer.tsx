@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MAIN_SITE } from "@/lib/site";
+import { SocialLinks } from "./social-links";
 
 export function SiteFooter() {
   return (
@@ -8,6 +9,9 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <p className="text-base font-bold tracking-[-.05em] text-ink">RankCore<span className="text-blue">.AI</span></p>
           <p className="mt-2">Practical lessons on AI, SEO and growth — from the team behind RankCore.AI.</p>
+          <div className="mt-4">
+            <SocialLinks />
+          </div>
         </div>
         <div className="grid gap-2">
           <Link href="/blog" className="hover:text-blue">Blog</Link>
@@ -18,10 +22,9 @@ export function SiteFooter() {
           <a href={MAIN_SITE} className="hover:text-blue">rankcore.ai</a>
           <a href={`${MAIN_SITE}/privacy.html`} className="hover:text-blue">Privacy</a>
           <a href={`${MAIN_SITE}/refund.html`} className="hover:text-blue">Refunds</a>
-          <a href="https://www.instagram.com/rankcore.ai/" className="hover:text-blue">Instagram</a>
         </div>
       </div>
-      <div className="shell border-t border-line py-5 text-xs text-muted">© {new Date().getFullYear()} RankCore AI LLC</div>
+      <div className="shell border-t border-line py-5 pb-24 text-xs text-muted md:pb-5">© {new Date().getFullYear()} RankCore AI LLC</div>
     </footer>
   );
 }

@@ -6,6 +6,7 @@ import { getUser, isEnrolled } from "@/lib/auth";
 import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
+import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
 import { enrollAction } from "./actions";
 
@@ -51,7 +52,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     name: course.title,
     description: course.subtitle ?? course.title,
     url: `${SITE_URL}/courses/${course.slug}`,
-    provider: { "@type": "Organization", name: "RankCore AI LLC", sameAs: "https://rankcore.ai" },
+    provider: organizationEntity,
     offers: { "@type": "Offer", price: (course.price_cents / 100).toFixed(2), priceCurrency: course.currency.toUpperCase(), category: course.price_cents ? "Paid" : "Free" },
   };
 
