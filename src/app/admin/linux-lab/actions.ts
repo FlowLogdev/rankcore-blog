@@ -1,4 +1,5 @@
 "use server";
+import { HANDBOOK } from "@/lib/linux-lab/product";
 import { requireAdmin } from "@/lib/auth";
 import { issueCopy } from "@/lib/linux-lab/access";
 export async function issueBook(_: string, form: FormData) {
@@ -27,7 +28,7 @@ export async function uploadMaster(_: string, form: FormData) {
   }
   const { error } = await createAdminClient()
     .storage.from("linux-handbook")
-    .upload("master.pdf", bytes, {
+    .upload(HANDBOOK.masterObject, bytes, {
       contentType: "application/pdf",
       upsert: true,
     });

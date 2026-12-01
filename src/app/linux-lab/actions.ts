@@ -20,7 +20,7 @@ export async function buyBook() {
   const user = await requireUser("/linux-lab");
   const master = await createAdminClient()
     .storage.from("linux-handbook")
-    .info("master.pdf");
+    .info(HANDBOOK.masterObject);
   if (master.error) redirect("/linux-lab?message=store");
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
