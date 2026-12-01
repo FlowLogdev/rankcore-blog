@@ -9,9 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/gateway": "^4.0.160",
+    "@ai-sdk/react": "^4.0.192",
     "@anthropic-ai/sdk": "^1.14.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "ai": "^7.0.187",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

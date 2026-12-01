@@ -70,3 +70,171 @@ textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Me
   --tw-prose-hr: var(--line); --tw-prose-bullets: var(--blue); --tw-prose-counters: var(--blue);
   --tw-prose-pre-bg: #0b1019; --tw-prose-th-borders: var(--line); --tw-prose-td-borders: var(--line);
   --tw-prose-quote-borders: var(--blue); --tw-prose-captions: var(--muted); }
+
+/* RankCore Assistant floating chat */
+.rc-assistant {
+  position: fixed;
+  z-index: 40;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  width: min(100% - 24px, 380px);
+  pointer-events: none;
+}
+.rc-assistant > * { pointer-events: auto; }
+
+.rc-assistant-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.rc-assistant-launcher:hover { background: #161d2b; }
+.rc-assistant-launcher .brand-mark { width: 32px; height: 32px; }
+
+.rc-assistant-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(72vh, 560px);
+  max-height: calc(100dvh - 96px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.rc-assistant-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 12px 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #0d121c;
+}
+.rc-assistant-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: -0.03em;
+}
+.rc-assistant-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.rc-assistant-icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.rc-assistant-icon-btn:hover { background: #202d46; }
+
+.rc-assistant-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.rc-assistant-msg {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.rc-assistant-msg p { margin: 0 0 0.6em; }
+.rc-assistant-msg p:last-child { margin-bottom: 0; }
+.rc-assistant-msg ul, .rc-assistant-msg ol { margin: 0 0 0.6em; padding-left: 1.2em; }
+.rc-assistant-msg a { color: var(--blue); text-decoration: underline; }
+.rc-assistant-msg.user {
+  justify-self: end;
+  background: #1a2436;
+  border: 1px solid var(--line);
+}
+.rc-assistant-msg.assistant {
+  justify-self: start;
+  background: #0b1019;
+  border: 1px solid #223049;
+}
+.rc-assistant-who {
+  margin: 0 0 6px !important;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--muted);
+}
+.rc-assistant-status, .rc-assistant-error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.rc-assistant-error { color: #ffb4c0; }
+.rc-assistant-error a, .rc-assistant-msg.assistant a { color: var(--blue); }
+
+.rc-assistant-form {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  background: #0d121c;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.rc-assistant-input {
+  width: 100%;
+  resize: none;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0b1019;
+  color: var(--ink);
+  font: inherit;
+  padding: 10px 12px;
+}
+.rc-assistant-input:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: transparent; }
+.rc-assistant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.rc-assistant-count {
+  margin-right: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .rc-assistant {
+    right: 8px;
+    left: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    align-items: stretch;
+  }
+  .rc-assistant-launcher { align-self: end; }
+  .rc-assistant-panel { height: min(80dvh, 620px); border-radius: 14px; }
+}
