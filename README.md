@@ -38,3 +38,13 @@ Admins are granted automatically when `support@rankcore.ai` or `support@flowlog.
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`, `CLOUDFLARE_STREAM_CUSTOMER_CODE` | Video |
 | `ANTHROPIC_API_KEY` | AI comment moderation (optional; word filter always on) |
+
+### Linux handbook and reader lab
+
+Apply `supabase/migrations/20261202_linux_handbook.sql` to the blog's Supabase project. This adds service-only book records and a private Storage bucket named `linux-handbook`. In the blog, sign in as a publisher admin and open `/admin/linux-lab`. Upload the publisher master PDF with a blank field for the access code on page 5 at (62, 399) US Letter points. Signed-in buyers download a personalized copy from `/linux-lab`.
+
+The blog offers the PDF and practice lab for a one-time USD $14.99 through the existing Stripe configuration. The existing signed Checkout webhook fulfills completed and asynchronously paid sessions. The return page can also finish a paid order belonging to the signed-in buyer. An order always resolves to the same book code. For an external or print purchase, an admin enters a unique order/copy reference on `/admin/linux-lab` and includes the returned code with the book.
+
+Redeeming a code at `/linux-lab` binds it to the reader's Supabase account for 720 hours. Redeeming it again does not extend access. Direct-purchase copies are bound to the purchasing account. The PDF remains available to direct buyers after lab expiry. Manual-code copies can be distributed separately.
+
+The terminal boots a Buildroot Linux guest using v86 0.5.494 and a serial console connected to xterm.js. The server permits assets only during a valid period, checks pinned SHA-256 digests for the upstream firmware, emulator, and kernel, and splits the kernel response into two pieces. The browser rechecks the entitlement as the lab runs. Guest files and practice scores last for the page session. The image includes BusyBox; systemd, package managers and Kubernetes require separate environments. Upstream project and image references are linked on the lab page.

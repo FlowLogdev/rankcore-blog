@@ -9,6 +9,7 @@ export async function SiteHeader() {
   const links = [
     { href: "/blog", label: "Blog" },
     { href: "/courses", label: "Courses" },
+    { href: "/linux-lab", label: "Linux lab" },
     ...(profile ? [{ href: "/account", label: "My learning" }] : []),
     ...(profile?.is_admin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
