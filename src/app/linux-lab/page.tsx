@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { activeUntil, fulfillBook, purchases } from "@/lib/linux-lab/access";
@@ -37,13 +38,40 @@ export default async function LinuxLab({
     : null;
   return (
     <div className="shell py-10 sm:py-14">
-      <p className="eyebrow mb-3">Linux Command Handbook</p>
-      <h1 className="text-4xl sm:text-5xl">Linux practice lab</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        {expires
-          ? "A fresh Buildroot Linux guest runs in this browser. Practice with BusyBox commands, a writable filesystem, and eight graded tasks. Guest files and scores reset on reload."
-          : "Each handbook comes with 30 days of browser-based Linux practice. Your access starts the first time you redeem your copy’s code."}
-      </p>
+      {!expires && price ? (
+        <section className="grid items-center gap-6 border-b border-line pb-8 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-9">
+          <Image
+            src="/rankcore-linux-handbook-cover.jpg"
+            alt="Linux Command Handbook cover by Fabio Almeida and RankCore AI"
+            width={1530}
+            height={1980}
+            sizes="(min-width: 640px) 180px, 150px"
+            className="h-auto w-[150px] rounded-md border border-line shadow-lg sm:w-[180px]"
+          />
+          <div>
+            <h1 className="text-4xl sm:text-5xl">Linux Command Handbook</h1>
+            <p className="mt-2 text-blue">Fabio Almeida · RankCore AI</p>
+            <p className="my-4 max-w-xl text-muted">
+              Get the PDF and 30 days of hands-on Linux practice in your
+              browser. Your practice period starts when you redeem the code in
+              your copy.
+            </p>
+            <form action={buyBook}>
+              <button className="btn">Buy the handbook · {price}</button>
+            </form>
+          </div>
+        </section>
+      ) : (
+        <>
+          <p className="eyebrow mb-3">Linux Command Handbook</p>
+          <h1 className="text-4xl sm:text-5xl">Linux practice lab</h1>
+          <p className="mt-3 max-w-2xl text-muted">
+            {expires
+              ? "A fresh Buildroot Linux guest runs in this browser. Practice with BusyBox commands, a writable filesystem, and eight graded tasks. Guest files and scores reset on reload."
+              : "Each handbook comes with 30 days of browser-based Linux practice. Your access starts the first time you redeem your copy’s code."}
+          </p>
+        </>
+      )}
       {pending && (
         <p role="status" className="mt-5 text-muted">
           Payment is being verified. Return to this page shortly for your
@@ -127,13 +155,6 @@ export default async function LinuxLab({
               systemd, and Kubernetes exercises in the book require a separate
               environment.
             </p>
-            {price && (
-              <form action={buyBook} className="mt-5">
-                <button className="btn btn-ghost">
-                  Buy the handbook · {price}
-                </button>
-              </form>
-            )}
           </div>
         </section>
       )}

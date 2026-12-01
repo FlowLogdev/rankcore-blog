@@ -1,4 +1,5 @@
 export const HANDBOOK = {
+  masterObject: "edition-2026-12.pdf",
   kind: "linux_handbook",
   title: "RankCore Linux Command Handbook",
   currency: "usd",

@@ -1,3 +1,4 @@
+import { HANDBOOK } from "@/lib/linux-lab/product";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { getUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +19,9 @@ export async function GET(req: Request) {
   if (error)
     return new Response("Download temporarily unavailable.", { status: 503 });
   if (!data) return new Response("Copy not found.", { status: 404 });
-  const master = await db.storage.from("linux-handbook").download("master.pdf");
+  const master = await db.storage
+    .from("linux-handbook")
+    .download(HANDBOOK.masterObject);
   if (master.error)
     return new Response("The publisher is preparing this edition.", {
       status: 503,
