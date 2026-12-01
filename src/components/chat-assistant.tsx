@@ -152,7 +152,8 @@ export function ChatAssistant() {
               const text = message.parts
                 .filter((part) => part.type === "text")
                 .map((part) => part.text)
-                .join("\n");
+                .join("\n")
+                .trim();
               if (!text && message.role === "assistant" && busy) return null;
               return (
                 <div key={message.id} className={`rc-assistant-msg ${message.role}`}>
@@ -160,7 +161,17 @@ export function ChatAssistant() {
                     {message.role === "user" ? "You" : "RankCore Assistant"}
                   </p>
                   {message.role === "assistant" ? (
-                    <AssistantMarkdown text={text} />
+                    text ? (
+                      <AssistantMarkdown text={text} />
+                    ) : (
+                      <p>
+                        I couldn&apos;t finish an answer just now. Please try again, or visit{" "}
+                        <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer">
+                          rankcore.ai
+                        </a>
+                        .
+                      </p>
+                    )
                   ) : (
                     <p>{text}</p>
                   )}

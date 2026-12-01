@@ -108,6 +108,9 @@ export async function POST(request: Request) {
           models: [ASSISTANT_FALLBACK_MODEL],
           tags: ["rankcore-assistant"],
         } satisfies GatewayProviderOptions,
+        openai: {
+          reasoningEffort: "minimal",
+        },
       },
     });
 
