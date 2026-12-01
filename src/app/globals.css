@@ -227,6 +227,55 @@ textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Me
   color: var(--muted);
 }
 
+/* Follow RankCore AI. White marks on dark surfaces; brand color on light
+   surfaces and when a white mark is hovered or focused. */
+.social-row {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+.social-row p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.social-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: #fff;
+}
+.social-link:hover,
+.social-link:focus-visible { background: rgba(255, 255, 255, 0.08); }
+.social-link.on-light:hover,
+.social-link.on-light:focus-visible { background: rgba(8, 12, 20, 0.06); }
+.social-link svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.social-link .social-mono { display: block; }
+.social-link .social-color { display: none; }
+.social-link.on-light .social-mono { display: none; }
+.social-link.on-light .social-color { display: block; }
+.social-link.on-dark:hover .social-mono,
+.social-link.on-dark:focus-visible .social-mono { display: none; }
+.social-link.on-dark:hover .social-color,
+.social-link.on-dark:focus-visible .social-color { display: block; }
+
 @media (max-width: 480px) {
   .rc-assistant {
     right: 8px;

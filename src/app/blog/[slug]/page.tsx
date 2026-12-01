@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { PublishedTime } from "@/components/published-time";
 import { SITE_URL } from "@/lib/site";
+import { organizationEntity } from "@/lib/social";
 import { getProfile } from "@/lib/auth";
 import { Downloads } from "@/components/downloads";
 import { parseAttachments } from "@/lib/embeds";
@@ -55,7 +56,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     dateModified: post.updated_at,
     image: post.cover_image_url ?? undefined,
     url: `${SITE_URL}/blog/${post.slug}`,
-    publisher: { "@type": "Organization", name: "RankCore AI LLC", url: "https://rankcore.ai" },
+    publisher: organizationEntity,
   };
 
   return (
