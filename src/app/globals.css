@@ -287,3 +287,61 @@ textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Me
   .rc-assistant-launcher { align-self: end; }
   .rc-assistant-panel { height: min(80dvh, 620px); border-radius: 14px; }
 }
+
+/* Post reactions. Extra end padding keeps the 44px controls clear of the
+   fixed Ask RankCore launcher, which overlaps the article column below 1120px. */
+.post-page {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1120px) {
+  .post-page { padding-bottom: 3.5rem; }
+}
+.post-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+.post-reactions.is-compact { margin-top: 1.25rem; }
+.post-reactions.is-full { margin-top: 2.75rem; }
+@media (max-width: 1119px) {
+  .post-reactions {
+    padding-right: calc(12.5rem + env(safe-area-inset-right));
+  }
+}
+.post-reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.post-reaction:hover { background: #161d2b; color: var(--ink); }
+.post-reaction.is-up.is-active { color: #3ddc84; border-color: #1f6b45; background: #0e2418; }
+.post-reaction.is-up.is-active:hover { background: #143220; }
+.post-reaction.is-down.is-active { color: #ffb4c0; border-color: #6b2a38; background: #2a141a; }
+.post-reaction.is-down.is-active:hover { background: #3a1c26; }
+.post-reaction.is-heart.is-active { color: #ff5d7a; border-color: #7a2438; background: #2a1018; }
+.post-reaction.is-heart.is-active:hover { background: #3a1622; }
+.post-reaction-count { font-variant-numeric: tabular-nums; min-width: 1ch; }
+.post-reaction-flip { transform: rotate(180deg); }
+.post-reaction-error {
+  flex: 1 0 100%;
+  margin: 0;
+  color: #ffb4c0;
+  font-size: 0.875rem;
+}
