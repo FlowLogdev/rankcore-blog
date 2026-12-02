@@ -11,7 +11,9 @@ import {
 import { isAllowedOrigin } from "@/lib/assistant/origin";
 import { buildAssistantInstructions } from "@/lib/assistant/prompt";
 import { rateLimit } from "@/lib/assistant/rate-limit";
+import { searchQueryFromMessages } from "@/lib/assistant/query";
 import { searchPublishedPosts } from "@/lib/assistant/search";
+import { parseAssistantSlug } from "@/lib/assistant/slug";
 
 export const maxDuration = 30;
 
@@ -89,9 +91,14 @@ export async function POST(request: Request) {
     return jsonError(400, `Please keep questions under ${MAX_MESSAGE_CHARS} characters.`);
   }
 
+  const pageSlug = parseAssistantSlug((body as { slug?: unknown })?.slug);
+  const retrievalQuery = searchQueryFromMessages(
+    messages.filter((m) => m.role === "user").map((m) => textFromParts(m)),
+  ) || question;
+
   let posts;
   try {
-    posts = await searchPublishedPosts(question);
+    posts = await searchPublishedPosts(retrievalQuery, pageSlug);
   } catch {
     console.error("assistant retrieval failed");
     return jsonError(500, "The assistant is temporarily unavailable.");
