@@ -41,7 +41,7 @@ export default async function LinuxLab({
       {!expires && price ? (
         <section className="grid items-center gap-6 border-b border-line pb-8 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-9">
           <Image
-            src="/rankcore-linux-handbook-cover.jpg"
+            src="/rankcore-linux-handbook-shield.jpg"
             alt="Linux Command Handbook cover by Fabio Almeida and RankCore AI"
             width={1530}
             height={1980}
