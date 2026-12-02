@@ -41,7 +41,7 @@ Admins are granted automatically when `support@rankcore.ai` or `support@flowlog.
 
 ### Linux handbook and reader lab
 
-Apply `supabase/migrations/20261202_linux_handbook.sql` to the blog's Supabase project. This adds service-only book records and a private Storage bucket named `linux-handbook`. In the blog, sign in as a publisher admin and open `/admin/linux-lab`. Upload the publisher master PDF to the private object `linux-handbook/edition-2026-12-shield.pdf` with a blank field for the access code on page 5 at (62, 399) US Letter points. Signed-in buyers download a personalized copy from `/linux-lab`.
+Apply `supabase/migrations/20261202_linux_handbook.sql` to the blog's Supabase project. This adds service-only book records and a private Storage bucket named `linux-handbook`. In the blog, sign in as a publisher admin and open `/admin/linux-lab`. Upload the publisher master PDF to the private object `linux-handbook/edition-2026-12-back-cover.pdf` with a blank field for the access code on page 5 at (62, 399) US Letter points. Signed-in buyers download a personalized copy from `/linux-lab`.
 
 The blog offers the PDF and practice lab for a one-time USD $14.99 through the existing Stripe configuration. The existing signed Checkout webhook fulfills completed and asynchronously paid sessions. The return page can also finish a paid order belonging to the signed-in buyer. An order always resolves to the same book code. For an external or print purchase, an admin enters a unique order/copy reference on `/admin/linux-lab` and includes the returned code with the book.
 
