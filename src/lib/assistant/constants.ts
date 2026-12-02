@@ -7,6 +7,7 @@ export const ASSISTANT_FALLBACK_MODEL = "openai/gpt-5-nano";
 export const MAX_MESSAGE_CHARS = 500;
 export const MAX_HISTORY_MESSAGES = 8;
 export const MAX_RETRIEVED_POSTS = 5;
-export const MAX_OUTPUT_TOKENS = 900;
+/** Enough for the Agentic AI Roadmap (phases, projects, code) without a long essay. */
+export const MAX_OUTPUT_TOKENS = 1400;
 export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 export const RATE_LIMIT_MAX = 8;

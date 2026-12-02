@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { MAX_MESSAGE_CHARS } from "@/lib/assistant/constants";
+import { currentPostSlug } from "@/lib/assistant/slug";
 import { MAIN_SITE } from "@/lib/site";
-
-const transport = new DefaultChatTransport({ api: "/api/assistant" });
 
 function allowedHref(href?: string) {
   if (!href) return false;
@@ -55,6 +54,25 @@ export function ChatAssistant() {
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const pageSlug = currentPostSlug(pathname);
+
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/assistant",
+        prepareSendMessagesRequest: ({ id, messages, body, trigger, messageId }) => ({
+          body: {
+            ...body,
+            id,
+            messages,
+            trigger,
+            messageId,
+            slug: pageSlug,
+          },
+        }),
+      }),
+    [pageSlug],
+  );
 
   const { messages, sendMessage, status, error, stop } = useChat({ transport });
 
