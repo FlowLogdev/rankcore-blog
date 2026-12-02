@@ -4,9 +4,11 @@ import { saveCourse } from "@/app/admin/actions";
 import { ImageUpload } from "./image-upload";
 import { RichEditor } from "./rich-editor";
 import { VideoUpload } from "./video-upload";
+import { AttachmentsField } from "./attachments-field";
+import type { Attachment } from "@/lib/embeds";
 import { Submit } from "./submit";
 
-export function CourseForm({ course }: { course?: Course }) {
+export function CourseForm({ course, files }: { course?: Course; files?: Attachment[] }) {
   const published = course?.status === "published";
   return (
     <form action={saveCourse} className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -33,6 +35,13 @@ export function CourseForm({ course }: { course?: Course }) {
         <label className="field">URL slug<input className="input" name="slug" defaultValue={course?.slug} placeholder="auto from title" pattern="[a-z0-9-]*" /></label>
         <ImageUpload name="cover_image_url" defaultValue={course?.cover_image_url} />
         <VideoUpload name="trailer_video_uid" defaultValue={course?.trailer_video_uid} label="Trailer video (public, optional)" />
+        <AttachmentsField
+          name="course_downloads"
+          defaultValue={files}
+          bucket="course-files"
+          label="Course files (private)"
+          hint="Add PDFs or other files for enrolled students. Wait for each upload to finish before saving."
+        />
       </div>
     </form>
   );

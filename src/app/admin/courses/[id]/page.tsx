@@ -7,6 +7,7 @@ import { LessonFields } from "@/components/admin/lesson-fields";
 import { ConfirmSubmit } from "@/components/admin/submit";
 import { deleteCourse, moveLesson, saveLesson } from "@/app/admin/actions";
 import { formatDuration } from "@/lib/site";
+import { parseAttachments } from "@/lib/embeds";
 import type { Course, Lesson } from "@/lib/types";
 
 export default async function EditCourse({ params, searchParams }: PageProps<"/admin/courses/[id]">) {
@@ -14,14 +15,18 @@ export default async function EditCourse({ params, searchParams }: PageProps<"/a
   const supabase = await createClient();
   const { data: course } = await supabase.from("courses").select("*").eq("id", id).maybeSingle();
   if (!course) notFound();
-  const { data: lessons } = await supabase.from("lessons").select("*").eq("course_id", id).order("position");
+  const [{ data: lessons }, { data: downloads, error: downloadsError }] = await Promise.all([
+    supabase.from("lessons").select("*").eq("course_id", id).order("position"),
+    supabase.from("course_downloads").select("attachments").eq("course_id", id).maybeSingle(),
+  ]);
+  if (downloadsError) throw downloadsError;
 
   return (
     <div className="grid gap-12">
       <div>
         <h1 className="mb-6 text-3xl">Edit course</h1>
         <Flash sp={await searchParams} />
-        <CourseForm course={course as Course} />
+        <CourseForm course={course as Course} files={parseAttachments(downloads?.attachments)} />
       </div>
 
       <section id="lessons" className="scroll-mt-24">
