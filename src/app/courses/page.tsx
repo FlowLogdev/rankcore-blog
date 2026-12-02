@@ -1,11 +1,15 @@
+import Link from "next/link";
+import { HANDBOOK } from "@/lib/linux-lab/product";
+import { buyBook } from "@/app/linux-lab/actions";
+import { formatPrice } from "@/lib/site";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { CourseCard, Empty } from "@/components/cards";
+import { CourseCard } from "@/components/cards";
 import type { Course } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Courses",
-  description: "Self-paced video courses on AI, SEO and growth from RankCore.AI.",
+  description: "Explore RankCore courses and the Linux Command Handbook with hands-on browser practice.",
   alternates: { canonical: "/courses" },
 };
 
@@ -21,7 +25,14 @@ export default async function CoursesPage() {
     <div className="shell py-14">
       <p className="eyebrow mb-3">Academy</p>
       <h1 className="text-4xl md:text-6xl">Courses</h1>
-      <p className="mt-4 max-w-xl text-muted">Buy once, keep lifetime access. Watch on any device, at your own pace.</p>
+      <p className="mt-4 max-w-xl text-muted">Explore self-paced courses and hands-on Linux practice.</p>
+      <section className="card mt-8 max-w-4xl p-6">
+        <h2 className="text-2xl"><Link href="/linux-lab">Linux Command Handbook</Link></h2>
+        <p className="mt-2 text-blue">Fabio Almeida · PDF and browser lab</p>
+        <p className="my-4 max-w-2xl text-muted">{HANDBOOK.description}</p>
+        <form action={buyBook}><button className="btn">Buy the handbook · {formatPrice(HANDBOOK.cents, HANDBOOK.currency)}</button></form>
+        <Link className="mt-4 inline-block text-blue" href="/linux-lab">Access your book or redeem a code</Link>
+      </section>
       <div className="mt-10">
         {courses?.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -29,9 +40,7 @@ export default async function CoursesPage() {
               <CourseCard key={c.slug} course={c as unknown as Course} lessons={(c.lessons as unknown as { count: number }[])?.[0]?.count} />
             ))}
           </div>
-        ) : (
-          <Empty>Courses are coming soon.</Empty>
-        )}
+        ) : null}
       </div>
     </div>
   );
