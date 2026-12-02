@@ -1,6 +1,8 @@
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { fulfillBook } from "@/lib/linux-lab/access";
+import { fulfillSimulator } from "@/lib/linux-simulator/access";
+import { simulator } from "@/lib/linux-simulator/product";
 import { fulfillCheckout } from "@/lib/enroll";
 
 export async function POST(request: Request) {
@@ -22,6 +24,7 @@ export async function POST(request: Request) {
       case "checkout.session.async_payment_succeeded":
         // fulfillCheckout re-reads the session and skips unpaid ones.
         if (event.data.object.metadata?.kind === "linux_handbook") await fulfillBook(event.data.object.id);
+        else if (event.data.object.metadata?.kind === simulator.kind) await fulfillSimulator(event.data.object.id);
         else await fulfillCheckout(event.data.object.id);
         break;
       case "checkout.session.async_payment_failed":

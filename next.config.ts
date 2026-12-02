@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return { beforeFiles: [{
+      source: "/",
+      has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
+      destination: "/linux-simulator",
+    }] };
+  },
   async headers() {
     return [
       {

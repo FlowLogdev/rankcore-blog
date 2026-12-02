@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getUser } from "@/lib/auth";
 import { activeUntil } from "@/lib/linux-lab/access";
+import { trialUntil } from "@/lib/linux-simulator/access";
 
 const cdn = "https://cdn.jsdelivr.net/npm/v86@0.5.494/build/";
 const bios = "https://raw.githubusercontent.com/copy/v86/3d290f2/bios/";
@@ -71,7 +72,9 @@ export async function GET(
   if (!Object.hasOwn(images, key) || name === "kernel")
     return new Response(null, { status: 404 });
   const user = await getUser();
-  if (!user || !(await activeUntil(user.id)))
+  const handbook = user && (await activeUntil(user.id));
+  const trial = !handbook && user && (await trialUntil(user.id).catch(() => null));
+  if (!handbook && !(trial && Date.parse(trial) > Date.now()))
     return new Response("Active lab access required.", { status: 403 });
   try {
     const data = await asset(key);
