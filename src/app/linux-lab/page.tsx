@@ -158,6 +158,9 @@ export default async function LinuxLab({
         </section>
       )}
       <HandbookDownloads books={books} />
+      <p className="mt-6 text-sm text-muted">
+        <Link href="/linux-simulator" className="text-blue underline">Explore the Linux Simulator</Link>
+      </p>
       <p className="mt-6 text-xs text-muted">
         Guest powered by{" "}
         <a href="https://github.com/copy/v86" className="underline">

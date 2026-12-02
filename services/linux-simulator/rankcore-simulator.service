@@ -1,0 +1,35 @@
+[Unit]
+Description=RankCore Linux Simulator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rankcore-simulator
+Group=rankcore-simulator
+SupplementaryGroups=kvm
+WorkingDirectory=/opt/rankcore-blog/services/linux-simulator
+EnvironmentFile=/etc/rankcore-simulator/runner.env
+ExecStart=/usr/bin/node runner.mjs
+StateDirectory=rankcore-simulator
+RuntimeDirectory=rankcore-simulator
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadOnlyPaths=/var/lib/rankcore-images
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rw
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+TasksMax=128
+MemoryMax=8G
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

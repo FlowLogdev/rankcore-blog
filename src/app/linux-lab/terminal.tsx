@@ -40,7 +40,10 @@ async function binary(name: string, signal: AbortSignal) {
     throw new Error("A lab component is unavailable. Please reload and retry.");
   return r.arrayBuffer();
 }
-export function LabTerminal({ expires }: { expires: string }) {
+export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" }: {
+  expires: string;
+  accessEndpoint?: string;
+}) {
   const screen = useRef<HTMLDivElement>(null),
     vm = useRef<VM | null>(null),
     tty = useRef<Terminal | null>(null);
@@ -162,7 +165,7 @@ export function LabTerminal({ expires }: { expires: string }) {
         return;
       }
       try {
-        const res = await fetch("/api/linux-lab/access");
+        const res = await fetch(accessEndpoint);
         if (res.status === 403) stop();
       } catch {
         /* Retry a transient connection failure at the next heartbeat. */
@@ -184,7 +187,7 @@ export function LabTerminal({ expires }: { expires: string }) {
       vm.current = null;
       tty.current = null;
     };
-  }, [expires, run]);
+  }, [expires, run, accessEndpoint]);
   useEffect(() => {
     if (!end) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
