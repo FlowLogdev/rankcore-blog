@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HandbookDownloads } from "@/components/handbook-downloads";
 import { getUser } from "@/lib/auth";
 import { activeUntil, fulfillBook, purchases } from "@/lib/linux-lab/access";
 import { HANDBOOK } from "@/lib/linux-lab/product";
@@ -55,7 +56,7 @@ export default async function LinuxLab({
               {HANDBOOK.description}
             </p>
             <form action={buyBook}>
-              <button className="btn">Buy the handbook · {price}</button>
+              <button className="btn">Purchase handbook · {price}</button>
             </form>
           </div>
         </section>
@@ -156,24 +157,7 @@ export default async function LinuxLab({
           </div>
         </section>
       )}
-      {books.length > 0 && (
-        <section className="card mt-6 max-w-2xl p-6">
-          <h2 className="text-xl">Your handbook</h2>
-          <p className="mt-2 text-sm text-muted">
-            Keep your PDF after lab access expires. Its access page contains the
-            code assigned to this copy.
-          </p>
-          {books.map((book, i) => (
-            <a
-              key={book.id}
-              className="btn btn-ghost mt-4 mr-2"
-              href={"/api/linux-lab/book?copy=" + book.id}
-            >
-              Download {books.length > 1 ? "copy " + (i + 1) : "your PDF"}
-            </a>
-          ))}
-        </section>
-      )}
+      <HandbookDownloads books={books} />
       <p className="mt-6 text-xs text-muted">
         Guest powered by{" "}
         <a href="https://github.com/copy/v86" className="underline">
