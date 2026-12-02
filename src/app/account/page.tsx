@@ -2,14 +2,29 @@ import Link from "next/link";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CourseCard, Empty } from "@/components/cards";
+import { HandbookDownloads } from "@/components/handbook-downloads";
+import { fulfillBook, purchases } from "@/lib/linux-lab/access";
 import type { Course } from "@/lib/types";
 
 export const metadata = { title: "My learning", robots: { index: false } };
 
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
-  const user = await requireUser("/account");
-  const profile = await getProfile();
   const sp = await searchParams;
+  const sessionId = typeof sp.handbook_session_id === "string" &&
+    /^cs_(test_|live_)?[A-Za-z0-9]{12,180}$/.test(sp.handbook_session_id)
+    ? sp.handbook_session_id
+    : null;
+  const user = await requireUser(sessionId ? `/account?handbook_session_id=${sessionId}` : "/account");
+
+  let handbookPending = false;
+  if (sessionId) {
+    try {
+      handbookPending = !(await fulfillBook(sessionId, user.id));
+    } catch {
+      handbookPending = true;
+    }
+  }
+  const [profile, books] = await Promise.all([getProfile(), purchases(user.id)]);
   const supabase = await createClient();
 
   const { data: enrollments } = await supabase
@@ -30,6 +45,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <p className="eyebrow mb-3">My learning</p>
       <h1 className="text-4xl">Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}</h1>
       <p className="mt-2 text-sm text-muted">Signed in as {user.email} · <Link href="/account/password" className="text-blue hover:underline">Change password</Link></p>
+
+      {handbookPending && (
+        <p role="status" className="mt-6 rounded-md border border-line bg-panel p-4 text-sm">
+          Your handbook download appears here once Stripe confirms your payment.{" "}
+          <a href={`/account?handbook_session_id=${sessionId}`} className="text-blue hover:underline">Check payment again</a>
+        </p>
+      )}
+      <HandbookDownloads books={books} />
 
       <div className="mt-10">
         {enrollments?.length ? (

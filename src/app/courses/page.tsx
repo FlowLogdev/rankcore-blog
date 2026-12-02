@@ -30,7 +30,7 @@ export default async function CoursesPage() {
         <h2 className="text-2xl"><Link href="/linux-lab">Linux Command Handbook</Link></h2>
         <p className="mt-2 text-blue">Fabio Almeida · PDF and browser lab</p>
         <p className="my-4 max-w-2xl text-muted">{HANDBOOK.description}</p>
-        <form action={buyBook}><button className="btn">Buy the handbook · {formatPrice(HANDBOOK.cents, HANDBOOK.currency)}</button></form>
+        <form action={buyBook}><button className="btn">Purchase handbook · {formatPrice(HANDBOOK.cents, HANDBOOK.currency)}</button></form>
         <Link className="mt-4 inline-block text-blue" href="/linux-lab">Access your book or redeem a code</Link>
       </section>
       <div className="mt-10">

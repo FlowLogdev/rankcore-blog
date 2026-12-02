@@ -41,7 +41,7 @@ export async function buyBook() {
       },
     ],
     metadata: { kind: HANDBOOK.kind, user_id: user.id },
-    success_url: SITE_URL + "/linux-lab?session_id={CHECKOUT_SESSION_ID}",
+    success_url: SITE_URL + "/account?handbook_session_id={CHECKOUT_SESSION_ID}",
     cancel_url: SITE_URL + "/linux-lab",
   });
   redirect(session.url!);
