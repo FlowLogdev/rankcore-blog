@@ -78,6 +78,9 @@ export async function saveCourse(formData: FormData) {
   if (price_cents > 0 && price_cents < 50) fail(back, "Paid courses must cost at least $0.50.");
 
   const intent = str(formData, "intent");
+  const downloads = parseAttachments(formData.get("course_downloads"))
+    .map(({ name, path, size, type }) => ({ name, path, size, type }));
+  const publishWithDownloads = intent === "publish" && downloads.length > 0;
   const row: Record<string, unknown> = {
     title,
     slug,
@@ -88,7 +91,7 @@ export async function saveCourse(formData: FormData) {
     price_cents,
     currency: "usd",
   };
-  if (intent === "publish") row.status = "published";
+  if (intent === "publish" && !publishWithDownloads) row.status = "published";
   if (intent === "unpublish") row.status = "draft";
 
   const res = id
@@ -96,8 +99,19 @@ export async function saveCourse(formData: FormData) {
     : await supabase.from("courses").insert(row).select("id").single();
   if (res.error) fail(back, res.error.code === "23505" ? "That URL slug is already used." : res.error.message);
 
+  const courseId = res.data.id;
+  const editPath = `/admin/courses/${courseId}`;
+  if (formData.has("course_downloads") && (id || downloads.length)) {
+    const { error } = await supabase.from("course_downloads").upsert({ course_id: courseId, attachments: downloads });
+    if (error) fail(editPath, "The course details were saved. Add the files again and retry saving.");
+  }
+  if (publishWithDownloads) {
+    const { error } = await supabase.from("courses").update({ status: "published" }).eq("id", courseId);
+    if (error) fail(editPath, "The files were saved. Retry publishing the course.");
+  }
+
   revalidatePath("/", "layout");
-  redirect(`/admin/courses/${res.data.id}?saved=1`);
+  redirect(`${editPath}?saved=1`);
 }
 
 export async function deleteCourse(formData: FormData) {

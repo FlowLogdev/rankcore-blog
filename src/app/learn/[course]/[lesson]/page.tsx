@@ -8,6 +8,7 @@ import { formatDuration } from "@/lib/site";
 import { getCompleted, getCourseWithLessons } from "../data";
 import { toggleComplete } from "./actions";
 import { Downloads } from "@/components/downloads";
+import { getCourseDownloads } from "@/lib/course-downloads";
 import { parseAttachments } from "@/lib/embeds";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -30,7 +31,10 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
     redirect(user ? `/courses/${slug}` : `/login?next=${encodeURIComponent(`/learn/${slug}/${lessonId}`)}`);
   }
 
-  const done = user && enrolled ? await getCompleted(user.id, lessons.map((l) => l.id)) : new Set<string>();
+  const [done, courseFiles] = await Promise.all([
+    user && enrolled ? getCompleted(user.id, lessons.map((l) => l.id)) : new Set<string>(),
+    enrolled ? getCourseDownloads(course.id) : [],
+  ]);
   const prev = lessons[index - 1];
   const next = lessons[index + 1];
   const path = `/learn/${slug}/${lessonId}`;
@@ -59,6 +63,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
             <div className="grid aspect-video place-items-center rounded-xl border border-line bg-panel text-sm text-muted">No video for this lesson.</div>
           )}
         </div>
+        <Downloads title="Course files" files={courseFiles} />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           {enrolled ? (
             <form action={toggleComplete}>
