@@ -52,9 +52,7 @@ export default async function LinuxLab({
             <h1 className="text-4xl sm:text-5xl">Linux Command Handbook</h1>
             <p className="mt-2 text-blue">Fabio Almeida · RankCore AI</p>
             <p className="my-4 max-w-xl text-muted">
-              Get the PDF and 30 days of hands-on Linux practice in your
-              browser. Your practice period starts when you redeem the code in
-              your copy.
+              {HANDBOOK.description}
             </p>
             <form action={buyBook}>
               <button className="btn">Buy the handbook · {price}</button>

@@ -15,6 +15,7 @@ export default async function AdminCourses() {
         <h1 className="text-3xl">Courses</h1>
         <Link href="/admin/courses/new" className="btn">New course</Link>
       </div>
+      <Link href="/admin/linux-lab" className="btn btn-ghost mb-5">Upload Linux handbook PDF</Link>
       <div className="card divide-y divide-line">
         {courses?.map((c) => (
           <Link key={c.id} href={`/admin/courses/${c.id}`} className="flex flex-wrap items-center gap-3 px-5 py-4 hover:bg-[#151d2b]">
