@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { activateTrial, availableDistros, currentPass } from "@/lib/linux-simulator/access";
@@ -11,7 +12,8 @@ import { getStripe } from "@/lib/stripe";
 export async function startDemo() {
   const user = await requireUser(simulator.path);
   await activateTrial(user.id);
-  redirect(simulator.path + "#demo");
+  revalidatePath(simulator.path);
+  redirect(simulator.path + "?demo=started#demo");
 }
 
 export async function buyVm(form: FormData) {
