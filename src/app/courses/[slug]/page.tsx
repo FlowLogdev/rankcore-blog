@@ -9,6 +9,7 @@ import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
+import { isBook } from "@/lib/books";
 import { enrollAction } from "./actions";
 
 async function getCourse(slug: string) {
@@ -44,6 +45,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const { course, lessons } = res;
 
   const user = await getUser();
+  const book = isBook(course.slug);
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
 
@@ -66,7 +68,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       <Link href="/courses" className="text-sm text-blue hover:underline">← All courses</Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
-          <p className="eyebrow mb-3">Course</p>
+          <p className="eyebrow mb-3">{book ? "Book" : "Course"}</p>
           <h1 className="text-4xl md:text-5xl">{course.title}</h1>
           {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{course.subtitle}</p>}
           <div className="mt-8">
@@ -79,7 +81,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           </div>
           <div className="mt-10"><Markdown>{course.description}</Markdown></div>
 
-          <h2 className="mt-14 text-2xl">Curriculum</h2>
+          {(lessons.length > 0 || !book) && <><h2 className="mt-14 text-2xl">Curriculum</h2>
           <p className="mt-1 text-sm text-muted">
             {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
             {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min total`}
@@ -104,7 +106,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               );
             })}
             {lessons.length === 0 && <li className="px-5 py-6 text-sm text-muted">Lessons are being recorded.</li>}
-          </ol>
+          </ol></>}
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -119,16 +121,16 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               <>
                 <form action={enrollAction} className="mt-6">
                   <input type="hidden" name="course_id" value={course.id} />
-                  <button className="btn w-full">{course.price_cents ? "Buy course" : "Enroll for free"}</button>
+                  <button className="btn w-full">{course.price_cents ? (book ? "Buy book" : "Buy course") : "Enroll for free"}</button>
                 </form>
                 {course.price_cents > 0 ? <DigitalRefundCallout /> : null}
               </>
             )}
-            {!user && !enrolled && <p className="mt-3 text-xs text-muted">You&apos;ll create an account first, so your course is saved to it.</p>}
+            {!user && !enrolled && <p className="mt-3 text-xs text-muted">{book ? "Enter your email at checkout. We’ll send a sign-in link for your downloads." : "Create an account to save your course."}</p>}
             <ul className="mt-6 grid gap-2 text-sm text-[#c3ccdf]">
-              <li>✓ {lessons.length} video lessons</li>
-              <li>✓ Watch on desktop, tablet or phone</li>
-              <li>✓ Track your progress</li>
+              {book ? <li>✓ Downloadable ebook</li> : <li>✓ {lessons.length} video lessons</li>}
+              {!book && <li>✓ Watch on desktop, tablet or phone</li>}
+              {!book && <li>✓ Track your progress</li>}
               {course.price_cents > 0 && <li>✓ Secure checkout by Stripe</li>}
             </ul>
           </div>

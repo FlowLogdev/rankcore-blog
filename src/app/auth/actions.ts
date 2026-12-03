@@ -68,3 +68,13 @@ export async function confirmOtpAction(formData: FormData) {
   if (error) redirect(`/login?error=${encodeURIComponent("That link is invalid or has expired. Please try again.")}`);
   redirect(next);
 }
+
+export async function bookLinkAction(_: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({ email, options: {
+    emailRedirectTo: SITE_URL + "/auth/callback", shouldCreateUser: true,
+  } });
+  if (error) return {error:"We couldn’t send the link. Check the address and try again in a minute."};
+  return {message:"Check your inbox for your RankCore sign-in link. Open it to see your purchased books."};
+}

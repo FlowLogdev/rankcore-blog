@@ -1,5 +1,7 @@
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
+import { issueCopy } from "./linux-lab/access";
+import { HANDBOOK } from "./linux-lab/product";
 import { getStripe } from "./stripe";
 
 /**
@@ -27,6 +29,7 @@ export async function fulfillCheckout(sessionId: string) {
     { onConflict: "user_id,course_id", ignoreDuplicates: true },
   );
   if (error) throw new Error(`Enrollment write failed: ${error.message}`);
+  if (session.metadata?.book_edition === HANDBOOK.kind) await issueCopy("stripe:" + session.id,userId);
   return { ok: true as const, courseId };
 }
 
