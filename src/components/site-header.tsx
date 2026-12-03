@@ -23,6 +23,7 @@ export async function SiteHeader() {
             <span className="ml-2 hidden text-xs font-semibold tracking-normal text-muted xl:inline">Blog &amp; Academy</span>
           </span>
         </Link>
+        <Link href="/books" className="btn !min-h-9 shrink-0 !px-3 !py-1.5 text-sm">Buy books</Link>
         <nav aria-label="Main" className="hidden items-center gap-8 text-[.9rem] text-[#c3ccdf] lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-blue">{l.label}</Link>

@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   const next = safeNext(url.searchParams.get("next"));
   const errorDescription = url.searchParams.get("error_description");
 
+  if (!code && !errorDescription && !url.search) return NextResponse.redirect(new URL("/books/confirm",url.origin));
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);

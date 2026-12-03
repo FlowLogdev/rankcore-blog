@@ -2,6 +2,9 @@ import Link from "next/link";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CourseCard, Empty } from "@/components/cards";
+import { isBook } from "@/lib/books";
+import { getCourseDownloads } from "@/lib/course-downloads";
+import { Downloads } from "@/components/downloads";
 import { HandbookDownloads } from "@/components/handbook-downloads";
 import { fulfillBook, purchases } from "@/lib/linux-lab/access";
 import type { Course } from "@/lib/types";
@@ -27,12 +30,19 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const [profile, books] = await Promise.all([getProfile(), purchases(user.id)]);
   const supabase = await createClient();
 
+  const claim = await supabase.rpc("claim_guest_books");
+  if (claim.error) throw new Error("Your book library could not be loaded. Please try again.");
+  const handbookCopies = claim.data ? await purchases(user.id) : books;
   const { data: enrollments } = await supabase
     .from("enrollments")
     .select("course_id, created_at, courses(id, slug, title, subtitle, cover_image_url, price_cents, currency, lessons(id))")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
+  const purchasedBooks = await Promise.all((enrollments ?? []).flatMap(row => {
+    const c = row.courses as unknown as Course;
+    return c && isBook(c.slug) ? [getCourseDownloads(c.id).then(files => ({course:c,files}))] : [];
+  }));
   const lessonIds = (enrollments ?? []).flatMap((e) => ((e.courses as unknown as { lessons: { id: string }[] })?.lessons ?? []).map((l) => l.id));
   const { data: progress } = lessonIds.length
     ? await supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id).in("lesson_id", lessonIds)
@@ -52,7 +62,13 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           <a href={`/account?handbook_session_id=${sessionId}`} className="text-blue hover:underline">Check payment again</a>
         </p>
       )}
-      <HandbookDownloads books={books} />
+      <section className="mt-10">
+        <h2 className="text-2xl">My books</h2>
+        <HandbookDownloads books={handbookCopies} />
+        {purchasedBooks.filter(b => b.course.slug !== "linux-commands" || !handbookCopies.length).map(b =>
+          <Downloads key={b.course.id} title={b.course.title} files={b.files} />)}
+        <p className="mt-4 text-sm"><Link className="text-blue underline" href="/books/access">Access a purchase with your checkout email</Link></p>
+      </section>
 
       <div className="mt-10">
         {enrollments?.length ? (

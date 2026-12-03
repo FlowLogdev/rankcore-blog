@@ -8,6 +8,9 @@ import { grantEnrollment } from "@/lib/enroll";
 import { SITE_URL } from "@/lib/site";
 import type { Course } from "@/lib/types";
 
+import { isBook } from "@/lib/books";
+import { HANDBOOK } from "@/lib/linux-lab/product";
+
 function integrationId() {
   const letters = Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
   return `rankcore-academy-course-${letters}`;
@@ -26,27 +29,35 @@ export async function enrollAction(formData: FormData) {
   if (!course) redirect("/courses");
 
   const user = await getUser();
-  if (!user) redirect(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`);
+  const book = isBook(course.slug);
+  if (!user && (!book || !course.price_cents)) redirect(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`);
 
-  if (await isEnrolled(user.id, course.id)) redirect(`/learn/${course.slug}`);
+  if (user && await isEnrolled(user.id, course.id)) redirect(`/learn/${course.slug}`);
 
-  if (course.price_cents === 0) {
+  if (user && course.price_cents === 0) {
     await grantEnrollment(user.id, course.id, "free");
     redirect(`/learn/${course.slug}`);
   }
 
+  const metadata: Record<string,string> = {course_id:course.id};
+  if (user) metadata.user_id = user.id;
+  else metadata.guest_book = "1";
+  if (course.slug === "linux-commands") metadata.book_edition = HANDBOOK.kind;
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
-    customer_email: user.email,
-    client_reference_id: user.id,
+    customer_email: user?.email,
+    client_reference_id: user?.id,
+    automatic_tax: book ? { enabled:true } : undefined,
     line_items: [
       {
         quantity: 1,
         price_data: {
           currency: course.currency,
           unit_amount: course.price_cents,
+          tax_behavior: book ? "exclusive" : undefined,
           product_data: {
             name: course.title,
+            tax_code: book ? "txcd_10302000" : undefined,
             description: course.subtitle ?? undefined,
             images: course.cover_image_url ? [course.cover_image_url] : undefined,
             metadata: { course_id: course.id },
@@ -54,10 +65,10 @@ export async function enrollAction(formData: FormData) {
         },
       },
     ],
-    metadata: { user_id: user.id, course_id: course.id },
-    payment_intent_data: { metadata: { user_id: user.id, course_id: course.id } },
+    metadata,
+    payment_intent_data: { metadata },
     integration_identifier: integrationId(),
-    success_url: `${SITE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${SITE_URL}/checkout/success?${user ? "" : "guest=1&"}session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/courses/${course.slug}?canceled=1`,
   });
 
