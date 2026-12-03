@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
 import { createClient } from "@/lib/supabase/server";
 import { CourseCard, Empty, PostCard } from "@/components/cards";
 import { totalPagesFor } from "@/lib/pagination";
@@ -16,7 +17,7 @@ export default async function Home() {
       .limit(6),
     supabase
       .from("courses")
-      .select("slug, title, subtitle, cover_image_url, price_cents, currency, lessons(count)")
+      .select("id, slug, title, subtitle, cover_image_url, price_cents, currency, lessons(count)")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(3),
@@ -55,7 +56,12 @@ export default async function Home() {
         {courses?.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
-              <CourseCard key={c.slug} course={c as unknown as Course} lessons={(c.lessons as unknown as { count: number }[])?.[0]?.count} />
+              <CourseCard
+                key={c.slug}
+                course={c as unknown as Course}
+                lessons={(c.lessons as unknown as { count: number }[])?.[0]?.count}
+                ebookPurchaseId={c.slug === AGENTIC_AI_ROADMAP_SLUG ? c.id : undefined}
+              />
             ))}
           </div>
         ) : (
