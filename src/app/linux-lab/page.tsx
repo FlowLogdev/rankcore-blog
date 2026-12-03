@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { HandbookDownloads } from "@/components/handbook-downloads";
 import { getUser } from "@/lib/auth";
 import { activeUntil, fulfillBook, purchases } from "@/lib/linux-lab/access";
@@ -52,12 +53,13 @@ export default async function LinuxLab({
           <div>
             <h1 className="text-4xl sm:text-5xl">Linux Command Handbook</h1>
             <p className="mt-2 text-blue">Fabio Almeida · RankCore AI</p>
-            <p className="my-4 max-w-xl text-muted">
+            <form action={buyBook} className="mt-4">
+              <button className="btn w-full sm:w-auto">Purchase handbook · {price}</button>
+            </form>
+            <DigitalRefundCallout />
+            <p className="mt-4 max-w-xl text-muted">
               {HANDBOOK.description}
             </p>
-            <form action={buyBook}>
-              <button className="btn">Purchase handbook · {price}</button>
-            </form>
           </div>
         </section>
       ) : (

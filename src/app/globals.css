@@ -42,6 +42,8 @@ h1, h2, h3 { letter-spacing: -0.04em; line-height: 1.08; font-weight: 650; }
   transition: background .18s, transform .18s;
 }
 .btn:hover { background: #d1dcff; transform: translateY(-1px); }
+.btn.btn-alert { background: #10172e; color: #fff8e8; font-size: 1rem; }
+.btn.btn-alert:hover { background: #243049; color: #fff8e8; }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .btn-ghost { background: transparent; color: var(--ink); border: 1px solid #3d4b65; }
 .btn-ghost:hover { background: #202d46; }
