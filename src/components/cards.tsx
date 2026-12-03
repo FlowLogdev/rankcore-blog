@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enrollAction } from "@/app/courses/[slug]/actions";
 import type { Course, Post } from "@/lib/types";
 import { PublishedTime } from "@/components/published-time";
 import { formatPrice } from "@/lib/site";
@@ -30,7 +31,31 @@ export function PostCard({ post }: { post: Pick<Post, "slug" | "title" | "excerp
   );
 }
 
-export function CourseCard({ course, lessons }: { course: Pick<Course, "slug" | "title" | "subtitle" | "cover_image_url" | "price_cents" | "currency">; lessons?: number }) {
+export function CourseCard({ course, lessons, ebookPurchaseId }: {
+  course: Pick<Course, "slug" | "title" | "subtitle" | "cover_image_url" | "price_cents" | "currency">;
+  lessons?: number;
+  ebookPurchaseId?: string;
+}) {
+  if (ebookPurchaseId && course.price_cents > 0) {
+    return (
+      <article className="card flex flex-col transition hover:border-[#3d4b65]">
+        <Link href={`/courses/${course.slug}`} className="group flex flex-1 flex-col">
+          <Cover src={course.cover_image_url} label="RankCore Academy" />
+          <div className="flex flex-1 flex-col gap-2 px-5 pt-5">
+            <h3 className="text-xl group-hover:text-blue">{course.title}</h3>
+            {course.subtitle && <p className="line-clamp-2 text-sm text-muted">{course.subtitle}</p>}
+          </div>
+        </Link>
+        <form action={enrollAction} className="px-5 pb-5 pt-4">
+          <input type="hidden" name="course_id" value={ebookPurchaseId} />
+          <button type="submit" className="btn w-full sm:w-auto">
+            Buy ebook · {formatPrice(course.price_cents, course.currency)}
+          </button>
+        </form>
+      </article>
+    );
+  }
+
   return (
     <Link href={`/courses/${course.slug}`} className="card group flex flex-col transition hover:border-[#3d4b65]">
       <Cover src={course.cover_image_url} label="RankCore Academy" />
