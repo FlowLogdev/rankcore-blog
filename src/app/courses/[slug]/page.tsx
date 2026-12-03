@@ -8,6 +8,7 @@ import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
+import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
 
@@ -43,9 +44,18 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   if (!res) notFound();
   const { course, lessons } = res;
 
+  const ebook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
   const user = await getUser();
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
+
+  const heading = (
+    <>
+      <p className="eyebrow mb-3">{ebook ? "Ebook + Python labs" : "Course"}</p>
+      <h1 className="text-4xl md:text-5xl">{course.title}</h1>
+      {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{course.subtitle}</p>}
+    </>
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -64,11 +74,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <p className="mb-6 rounded-md border border-line bg-panel px-4 py-3 text-sm text-muted">Checkout was canceled — you haven&apos;t been charged.</p>
       )}
       <Link href="/courses" className="text-sm text-blue hover:underline">← All courses</Link>
+      {ebook && <header className="mt-6">{heading}</header>}
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
-          <p className="eyebrow mb-3">Course</p>
-          <h1 className="text-4xl md:text-5xl">{course.title}</h1>
-          {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{course.subtitle}</p>}
+          {!ebook && heading}
           <div className="mt-8">
             {course.trailer_video_uid ? (
               <StreamPlayer videoUid={course.trailer_video_uid} title={`${course.title} trailer`} />
@@ -79,6 +88,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           </div>
           <div className="mt-10"><Markdown>{course.description}</Markdown></div>
 
+          {(!ebook || lessons.length > 0) && <>
           <h2 className="mt-14 text-2xl">Curriculum</h2>
           <p className="mt-1 text-sm text-muted">
             {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
@@ -105,30 +115,40 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             })}
             {lessons.length === 0 && <li className="px-5 py-6 text-sm text-muted">Lessons are being recorded.</li>}
           </ol>
+          </>}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className={`${ebook ? "order-first lg:order-none " : ""}lg:sticky lg:top-24 lg:self-start`}>
           <div className="card p-6">
             <p className="text-3xl font-bold">{formatPrice(course.price_cents, course.currency)}</p>
             <p className="mt-1 text-sm text-muted">{course.price_cents ? "One-time payment · lifetime access" : "Free with an account"}</p>
             {course.status !== "published" ? (
               <p className="mt-6 text-sm text-yellow-200">Draft — publish this course to sell it.</p>
             ) : enrolled ? (
-              <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">Continue learning →</Link>
+              <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">{ebook ? "Access ebook and labs" : "Continue learning →"}</Link>
             ) : (
               <>
                 <form action={enrollAction} className="mt-6">
                   <input type="hidden" name="course_id" value={course.id} />
-                  <button className="btn w-full">{course.price_cents ? "Buy course" : "Enroll for free"}</button>
+                  <button className="btn w-full">{course.price_cents ? (ebook ? "Buy ebook" : "Buy course") : "Enroll for free"}</button>
                 </form>
                 {course.price_cents > 0 ? <DigitalRefundCallout /> : null}
               </>
             )}
             {!user && !enrolled && <p className="mt-3 text-xs text-muted">You&apos;ll create an account first, so your course is saved to it.</p>}
             <ul className="mt-6 grid gap-2 text-sm text-[#c3ccdf]">
-              <li>✓ {lessons.length} video lessons</li>
-              <li>✓ Watch on desktop, tablet or phone</li>
-              <li>✓ Track your progress</li>
+              {ebook ? (
+                <>
+                  <li>✓ Ebook and Python project files</li>
+                  <li>✓ Download from your RankCore account</li>
+                </>
+              ) : (
+                <>
+                  <li>✓ {lessons.length} video lessons</li>
+                  <li>✓ Watch on desktop, tablet or phone</li>
+                  <li>✓ Track your progress</li>
+                </>
+              )}
               {course.price_cents > 0 && <li>✓ Secure checkout by Stripe</li>}
             </ul>
           </div>
