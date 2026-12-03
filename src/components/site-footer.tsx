@@ -22,6 +22,7 @@ export function SiteFooter() {
           <a href={MAIN_SITE} className="hover:text-blue">rankcore.ai</a>
           <a href={`${MAIN_SITE}/privacy.html`} className="hover:text-blue">Privacy</a>
           <a href={`${MAIN_SITE}/refund.html`} className="hover:text-blue">Refunds</a>
+          <Link href="/refund-policy" className="hover:text-blue">Digital Products Policy</Link>
         </div>
       </div>
       <div className="shell border-t border-line py-5 pb-24 text-xs text-muted md:pb-5">© {new Date().getFullYear()} RankCore AI LLC</div>

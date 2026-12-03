@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DigitalRefundBanner } from "@/components/digital-refund-notice";
 import { HANDBOOK } from "@/lib/linux-lab/product";
 import { buyBook } from "@/app/linux-lab/actions";
 import { formatPrice } from "@/lib/site";
@@ -25,7 +26,8 @@ export default async function CoursesPage() {
     <div className="shell py-14">
       <p className="eyebrow mb-3">Academy</p>
       <h1 className="text-4xl md:text-6xl">Courses</h1>
-      <p className="mt-4 max-w-xl text-muted">Explore self-paced courses and hands-on Linux practice.</p>
+      <DigitalRefundBanner />
+      <p className="mt-6 max-w-xl text-muted">Explore self-paced courses and hands-on Linux practice.</p>
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/linux-lab">Linux Command Handbook</Link></h2>
         <p className="mt-2 text-blue">Fabio Almeida · PDF and browser lab</p>

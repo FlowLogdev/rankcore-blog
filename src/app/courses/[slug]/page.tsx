@@ -8,6 +8,7 @@ import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
+import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
 
 async function getCourse(slug: string) {
@@ -115,10 +116,13 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             ) : enrolled ? (
               <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">Continue learning →</Link>
             ) : (
-              <form action={enrollAction} className="mt-6">
-                <input type="hidden" name="course_id" value={course.id} />
-                <button className="btn w-full">{course.price_cents ? "Buy course" : "Enroll for free"}</button>
-              </form>
+              <>
+                <form action={enrollAction} className="mt-6">
+                  <input type="hidden" name="course_id" value={course.id} />
+                  <button className="btn w-full">{course.price_cents ? "Buy course" : "Enroll for free"}</button>
+                </form>
+                {course.price_cents > 0 ? <DigitalRefundCallout /> : null}
+              </>
             )}
             {!user && !enrolled && <p className="mt-3 text-xs text-muted">You&apos;ll create an account first, so your course is saved to it.</p>}
             <ul className="mt-6 grid gap-2 text-sm text-[#c3ccdf]">
