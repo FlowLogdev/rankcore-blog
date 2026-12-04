@@ -1,8 +1,6 @@
 const cdn = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
 const workerCode = String.raw`
-import { loadPyodide } from "${cdn}pyodide.mjs";
-
 let python;
 self.onmessage = async ({ data }) => {
   const { id, code, stdin, pythonPackage } = data;
@@ -16,7 +14,8 @@ self.onmessage = async ({ data }) => {
     return spare > 0 ? text + (line + "\n").slice(0, spare) : text;
   }
   try {
-    python ??= loadPyodide({ indexURL: "${cdn}" }).catch((error) => {
+    if (typeof self.loadPyodide !== "function") importScripts("${cdn}pyodide.js");
+    python ??= self.loadPyodide({ indexURL: "${cdn}" }).catch((error) => {
       python = undefined;
       throw error;
     });
@@ -46,10 +45,13 @@ export const runnerFrame = `<!doctype html>
 <script>
   let worker;
   let ticket;
+  let workerUrl;
   let target;
   function stop() {
     worker?.terminate();
     worker = undefined;
+    if (workerUrl) URL.revokeObjectURL(workerUrl);
+    workerUrl = undefined;
     ticket = undefined;
   }
 
@@ -66,17 +68,16 @@ export const runnerFrame = `<!doctype html>
     ticket = data.id;
     try {
       if (!worker) {
-        const url = URL.createObjectURL(new Blob([${JSON.stringify(workerCode).replace(/</g, "\\u003c")}], { type: "text/javascript" }));
-        try { worker = new Worker(url, { type: "module" }); }
-        finally { URL.revokeObjectURL(url); }
+        workerUrl = URL.createObjectURL(new Blob([${JSON.stringify(workerCode).replace(/</g, "\\u003c")}], { type: "text/javascript" }));
+        worker = new Worker(workerUrl);
         worker.onmessage = ({ data: message }) => {
           if (ticket === undefined || message?.id !== ticket) return;
           respond(message);
           if (message.type === "result") ticket = undefined;
         };
-        worker.onerror = () => {
+        worker.onerror = (error) => {
           if (ticket !== undefined) respond({ type: "result", id: ticket, ok: false,
-            stdout: "", stderr: "Python could not start. Try running again.", truncated: false });
+            stdout: "", stderr: (error.message || "Python could not start. Try running again.").slice(0, 5000), truncated: false });
           stop();
         };
       }
