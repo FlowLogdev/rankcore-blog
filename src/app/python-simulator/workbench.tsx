@@ -56,6 +56,7 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
       setCompleted((previous) => previous.includes(current.day) ? previous : [...previous, current.day]);
     }
     window.addEventListener("message", receive);
+    frame.current?.contentWindow?.postMessage({ type: "hello" }, "*");
     const restore = requestAnimationFrame(() => {
       setCode(restoreDraft(initialDay));
       try {
@@ -128,7 +129,7 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
   return (
     <section aria-label="Python practice lab" className="mt-7 grid gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <iframe ref={frame} title="Isolated Python runtime" sandbox="allow-scripts" srcDoc={runnerFrame} hidden aria-hidden="true"
-        onLoad={() => setReady(true)} />
+        onLoad={(event) => event.currentTarget.contentWindow?.postMessage({ type: "hello" }, "*")} />
       <div className="card p-5">
         <div className="flex items-center justify-between gap-3">
           <label htmlFor="python-day" className="font-semibold">Lesson</label>
