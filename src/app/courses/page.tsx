@@ -32,7 +32,7 @@ export default async function CoursesPage() {
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/python-simulator">Python Simulator</Link></h2>
         <p className="my-4 max-w-2xl text-muted">
-          Work through 30 free exercises, run Python in your browser, and follow along with Asabeneh Yetayeh’s 30 Days of Python course.
+          Work through 30 free exercises and run Python in your browser.
         </p>
         <Link href="/python-simulator" className="btn">Open Python Simulator</Link>
       </section>
