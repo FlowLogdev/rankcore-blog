@@ -89,8 +89,8 @@ export async function fulfillBook(sessionId: string, expectedBuyer?: string) {
     lines?.data.length !== 1 ||
     lines.data[0].quantity !== 1 ||
     session.currency !== HANDBOOK.currency ||
-    session.amount_total !== HANDBOOK.cents ||
-    price?.unit_amount !== HANDBOOK.cents ||
+    (price?.unit_amount !== HANDBOOK.cents && price?.unit_amount !== HANDBOOK.previousCents) ||
+    session.amount_total !== price.unit_amount ||
     price.currency !== HANDBOOK.currency ||
     !product ||
     typeof product === "string" ||
