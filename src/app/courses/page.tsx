@@ -11,7 +11,7 @@ import type { Course } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Courses",
-  description: "Explore RankCore courses and the Linux Command Handbook with hands-on browser practice.",
+  description: "Explore RankCore courses, the free Python Simulator, and the Linux Command Handbook.",
   alternates: { canonical: "/courses" },
 };
 
@@ -28,7 +28,14 @@ export default async function CoursesPage() {
       <p className="eyebrow mb-3">Academy</p>
       <h1 className="text-4xl md:text-6xl">Courses</h1>
       <DigitalRefundBanner />
-      <p className="mt-6 max-w-xl text-muted">Explore self-paced courses and hands-on Linux practice.</p>
+      <p className="mt-6 max-w-xl text-muted">Explore self-paced courses and hands-on practice.</p>
+      <section className="card mt-8 max-w-4xl p-6">
+        <h2 className="text-2xl"><Link href="/python-simulator">Python Simulator</Link></h2>
+        <p className="my-4 max-w-2xl text-muted">
+          Work through 30 free exercises, run Python in your browser, and follow along with Asabeneh Yetayeh’s 30 Days of Python course.
+        </p>
+        <Link href="/python-simulator" className="btn">Open Python Simulator</Link>
+      </section>
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/linux-lab">Linux Command Handbook</Link></h2>
         <p className="mt-2 text-blue">Fabio Almeida · PDF and browser lab</p>
