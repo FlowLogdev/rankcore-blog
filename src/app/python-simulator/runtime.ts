@@ -57,6 +57,7 @@ export const runnerFrame = `<!doctype html>
 
   window.addEventListener("message", ({ source, data, origin }) => {
     if (source !== parent || !data || typeof data !== "object") return;
+    if (data.type === "hello") { parent.postMessage({ type: "python-ready" }, origin); return; }
     if (data.type === "stop") { stop(); return; }
     if (data.type !== "run" || ticket !== undefined || !Number.isSafeInteger(data.id) ||
       typeof data.code !== "string" || data.code.length > 20000 ||
