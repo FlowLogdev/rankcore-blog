@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { lessons, upstream } from "./lessons";
+import { lessons } from "./lessons";
 import { runnerFrame } from "./runtime";
 
 const progressKey = "rankcore:python:completed:v1";
@@ -145,8 +145,6 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
         <p className="mt-3 text-sm text-muted">{lesson.task}</p>
         <p className="mt-4 text-sm text-muted">Expected output</p>
         <pre className="mt-1 whitespace-pre-wrap rounded-md bg-bg px-3 py-2 text-sm text-blue">{lesson.expected}</pre>
-        <a className="mt-5 inline-block text-sm text-blue underline" href={`${upstream}/blob/master/${lesson.source}`}
-          target="_blank" rel="noopener noreferrer">Read the original lesson on GitHub</a>
         <div className="mt-5 flex flex-wrap justify-between gap-2">
           <button type="button" className="btn btn-ghost disabled:opacity-40" disabled={day === 0} onClick={() => choose(day - 1)}>Previous</button>
           <button type="button" className="btn btn-ghost disabled:opacity-40" disabled={day === lessons.length - 1} onClick={() => choose(day + 1)}>Next</button>
