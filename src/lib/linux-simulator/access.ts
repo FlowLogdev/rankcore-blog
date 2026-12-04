@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isDistro, simulator, type Distro } from "./product";
+import { findDistro, isDistro, simulator, vmPlans, type Distro } from "./product";
 
 export type Pass = { distro: Distro; disk_id: string; expires_at: string; seconds_left: number };
 
@@ -29,15 +29,19 @@ export async function currentPass(userId: string) {
 export async function fulfillSimulator(sessionId: string, expectedUser?: string) {
   const session = await getStripe().checkout.sessions.retrieve(sessionId);
   const userId = session.metadata?.user_id;
-  const distro = session.metadata?.distro;
+  const distro = findDistro(session.metadata?.distro);
   const order = session.metadata?.order_id;
-  if (session.metadata?.kind !== simulator.kind || !userId || !order || !isDistro(distro) ||
+  if (session.metadata?.kind !== simulator.kind || !userId || !order || !distro ||
       session.client_reference_id !== userId || (expectedUser && expectedUser !== userId) ||
       session.mode !== "payment" || session.status !== "complete" ||
-      session.payment_status !== "paid" || session.currency !== simulator.currency ||
-      session.amount_total !== simulator.price) return false;
+      session.payment_status !== "paid" || session.currency !== simulator.currency) return false;
+
+  const purchasedPlan = session.metadata?.plan;
+  if (purchasedPlan !== undefined && purchasedPlan !== distro.plan) return false;
+  const price = purchasedPlan === undefined ? simulator.legacyPrice : vmPlans[distro.plan].price;
+  if (session.amount_total !== price) return false;
   const { data, error } = await createAdminClient().rpc("apply_linux_simulator_payment", {
-    p_session: session.id, p_order: order, p_user: userId, p_distro: distro,
+    p_session: session.id, p_order: order, p_user: userId, p_distro: distro.slug,
   });
   if (error || data !== true) throw error ?? new Error("Simulator order could not be fulfilled.");
   return true;
