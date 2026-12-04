@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PythonWorkbench } from "./workbench";
-import { lessons, upstream } from "./lessons";
+import { lessons } from "./lessons";
 
 export const metadata: Metadata = {
   title: "Python Simulator",
@@ -18,12 +18,6 @@ export default async function PythonSimulator({ searchParams }: PageProps<"/pyth
       <h1 className="text-4xl sm:text-5xl">Python Simulator</h1>
       <p className="mt-3 max-w-2xl text-muted">
         Learn Python with 30 free, hands-on exercises. Edit and run your code right in this browser.
-      </p>
-      <p className="mt-3 text-sm text-muted">
-        Pair each RankCore exercise with the original{" "}
-        <a href={upstream} className="text-blue underline" target="_blank" rel="noopener noreferrer">
-          30 Days of Python course by Asabeneh Yetayeh
-        </a>.
       </p>
       <PythonWorkbench initialDay={initialDay} />
     </div>
