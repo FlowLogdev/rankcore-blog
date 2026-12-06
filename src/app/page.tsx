@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PostCard } from "@/components/cards";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
 import { totalPagesFor } from "@/lib/pagination";
 
 export default async function Home() {
-  const supabase = await createClient();
+  const [{ locale }, supabase] = await Promise.all([getBlogLanguage(), createClient()]);
+  const text = messages[locale];
   const { data: posts, count: postCount } = await supabase
     .from("posts")
     .select("slug, title, excerpt, cover_image_url, published_at, video_uid", { count: "exact" })
@@ -21,36 +24,36 @@ export default async function Home() {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#080b12_10%,#080b12e6_40%,transparent_70%)]" />
         <div className="shell py-10 md:py-16">
           <h1 className="max-w-3xl text-4xl md:text-6xl">
-            RankCore <span className="text-[#9bb4ff]">Blog</span>
+            RankCore <span className="text-[#9bb4ff]">{text.blog}</span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-[#bdc8dd]">
-            Free articles and video tutorials on AI, SEO and growth.
+            {text.freeArticles}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/blog" className="btn">Read the blog →</Link>
-            <Link href="/courses" className="btn btn-ghost">Browse courses</Link>
+            <Link href="/blog" className="btn">{text.readBlog} →</Link>
+            <Link href="/courses" className="btn btn-ghost">{text.browseCourses}</Link>
           </div>
         </div>
       </section>
 
       <section className="shell py-8">
-        <h2 className="mb-6 text-3xl md:text-4xl">Latest posts</h2>
+        <h2 className="mb-6 text-3xl md:text-4xl">{text.latestPosts}</h2>
         {posts?.length ? (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => <PostCard key={post.slug} post={post} />)}
+              {posts.map((post) => <PostCard key={post.slug} post={post} locale={locale} />)}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Link href="/blog" className="btn btn-ghost">Browse all posts →</Link>
+              <Link href="/blog" className="btn btn-ghost">{text.browsePosts} →</Link>
               {postCount !== null && blogPages > 0 && (
                 <p className="text-sm text-muted">
-                  {postCount} {postCount === 1 ? "post" : "posts"} · {blogPages} {blogPages === 1 ? "page" : "pages"}
+                  {text.postCount(postCount)} · {text.pageCount(blogPages)}
                 </p>
               )}
             </div>
           </>
         ) : (
-          <Empty>The first posts are on their way.</Empty>
+          <Empty>{text.firstPosts}</Empty>
         )}
       </section>
     </>

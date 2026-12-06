@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { messages } from "@/lib/localization/messages";
+import type { Locale } from "@/lib/localization/locale";
 
 export const digitalRefundSurface = "border-[3px] border-[#1a1206] bg-[#ffc53d] text-[#1a1206]";
 
@@ -20,33 +22,35 @@ const warningIcon = (
   </svg>
 );
 
-export function DigitalRefundBanner() {
+export function DigitalRefundBanner({ locale = "en" }: { locale?: Locale }) {
+  const text = messages[locale];
   return (
     <section
       aria-labelledby="no-refunds-banner"
       className={`${digitalRefundSurface} mt-6 w-full rounded-xl px-5 py-6 sm:px-8 sm:py-8`}
     >
-      <h2 id="no-refunds-banner" className="text-balance text-3xl tracking-tight sm:text-5xl">
-        NO REFUNDS ON DIGITAL PRODUCTS
+      <h2 id="no-refunds-banner" className="text-balance text-3xl uppercase tracking-tight sm:text-5xl">
+        {text.noRefunds}
       </h2>
       <p className="mt-3 max-w-3xl text-base font-semibold leading-snug sm:text-lg">
-        All sales of courses, the handbook and lab access are final.
+        {text.finalCatalogSales}
       </p>
       <Link href="/refund-policy" className="btn btn-alert mt-5 w-full sm:w-auto">
-        Read the full policy
+        {text.fullPolicy}
       </Link>
     </section>
   );
 }
 
-export function DigitalRefundCallout() {
+export function DigitalRefundCallout({ locale = "en" }: { locale?: Locale }) {
+  const text = messages[locale];
   return (
     <div role="note" className={`${digitalRefundSurface} mt-4 flex items-start gap-3 rounded-lg p-4 text-base font-bold leading-snug`}>
       {warningIcon}
       <p className="min-w-0">
-        All digital product sales are final. No refunds. See our{" "}
+        {text.finalDigitalSales}
         <Link href="/refund-policy" className="underline decoration-2 underline-offset-2">
-          Refund Policy
+          {text.refundPolicy}
         </Link>
         .
       </p>

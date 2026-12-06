@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from "react";
+import { messages } from "@/lib/localization/messages";
+import type { Locale } from "@/lib/localization/locale";
 import { SOCIAL_LINKS, type SocialName } from "@/lib/social";
 
 const FACEBOOK_PATH =
@@ -91,16 +93,17 @@ function SocialGlyph({ name, variant }: { name: SocialName; variant: Variant }) 
   );
 }
 
-export function SocialLinks({ surface = "dark", compact = false }: { surface?: Surface; compact?: boolean }) {
+export function SocialLinks({ surface = "dark", compact = false, locale = "en" }: { surface?: Surface; compact?: boolean; locale?: Locale }) {
+  const text = messages[locale];
   const labelId = useId();
   return (
     <nav
-      aria-label={compact ? "Follow RankCore AI" : undefined}
+      aria-label={compact ? text.followRankCore : undefined}
       aria-labelledby={compact ? undefined : labelId}
       className={compact ? "social-row social-row-compact" : "social-row"}
     >
       {compact ? null : (
-        <p id={labelId}>Follow RankCore AI</p>
+        <p id={labelId}>{text.followRankCore}</p>
       )}
       <ul>
         {SOCIAL_LINKS.map((link) => (
@@ -110,7 +113,7 @@ export function SocialLinks({ surface = "dark", compact = false }: { surface?: S
               href={link.href}
               target="_blank"
               rel="noopener noreferrer me"
-              aria-label={`RankCore AI on ${link.name}`}
+              aria-label={text.rankCoreOn(link.name)}
             >
               <SocialGlyph name={link.name} variant="mono" />
               <SocialGlyph name={link.name} variant="color" />

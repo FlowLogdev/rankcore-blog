@@ -5,6 +5,9 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
+import { locales } from "@/lib/localization/locale";
 import { organizationEntity } from "@/lib/social";
 
 export const metadata: Metadata = {
@@ -16,12 +19,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { locale, preference } = await getBlogLanguage();
+  const text = messages[locale];
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html lang={locales[locale].tag} className="h-full antialiased" suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:text-bg focus:p-2">
-          Skip to content
+          {text.skip}
         </a>
         <script
           type="application/ld+json"
@@ -29,10 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify({ "@context": "https://schema.org", ...organizationEntity }).replace(/</g, "\\u003c"),
           }}
         />
-        <SiteHeader />
+        <SiteHeader locale={locale} preference={preference} />
         <main id="main" className="flex-1">{children}</main>
-        <SiteFooter />
-        <ChatAssistant />
+        <SiteFooter locale={locale} />
+        <ChatAssistant locale={locale} />
         <Script src="https://status.rankcore.ai/visit.js" strategy="afterInteractive" />
       </body>
     </html>

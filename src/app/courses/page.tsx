@@ -7,6 +7,8 @@ import { buyBook } from "@/app/linux-lab/actions";
 import { formatPrice } from "@/lib/site";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
 import { CourseCard } from "@/components/cards";
 import type { Course } from "@/lib/types";
 
@@ -17,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const supabase = await createClient();
+  const [supabase, { locale }] = await Promise.all([createClient(), getBlogLanguage()]);
+  const text = messages[locale];
   const { data: courses } = await supabase
     .from("courses")
     .select("id, slug, title, subtitle, cover_image_url, price_cents, currency, lessons(count)")
@@ -26,25 +29,25 @@ export default async function CoursesPage() {
 
   return (
     <div className="shell py-14">
-      <p className="eyebrow mb-3">Academy</p>
-      <h1 className="text-4xl md:text-6xl">Courses</h1>
-      <DigitalRefundBanner />
-      <p className="mt-6 max-w-xl text-muted">Explore self-paced courses and hands-on practice.</p>
+      <p className="eyebrow mb-3">{text.academy}</p>
+      <h1 className="text-4xl md:text-6xl">{text.courses}</h1>
+      <DigitalRefundBanner locale={locale} />
+      <p className="mt-6 max-w-xl text-muted">{text.courseDescription}</p>
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/python-simulator">Python Simulator</Link></h2>
         <p className="my-4 max-w-2xl text-muted">
           {pythonSimulatorEnabled()
-            ? "Practice Python in your browser with 30 exercises for $19.99 per month."
-            : "Work through 30 free exercises and run Python in your browser."}
+            ? text.paidPython
+            : text.freePython}
         </p>
-        <Link href="/python-simulator" className="btn">Open Python Simulator</Link>
+        <Link href="/python-simulator" className="btn">{text.openPython}</Link>
       </section>
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/linux-lab">Linux Command Handbook</Link></h2>
-        <p className="mt-2 text-blue">Fabio Almeida · PDF and browser lab</p>
-        <p className="my-4 max-w-2xl text-muted">{HANDBOOK.description}</p>
-        <form action={buyBook}><button className="btn">Purchase handbook · {formatPrice(HANDBOOK.cents, HANDBOOK.currency)}</button></form>
-        <Link className="mt-4 inline-block text-blue" href="/linux-lab">Access your book or redeem a code</Link>
+        <p className="mt-2 text-blue">Fabio Almeida · {text.pdfLab}</p>
+        <p className="my-4 max-w-2xl text-muted">{locale === "en" ? HANDBOOK.description : text.handbookDescription}</p>
+        <form action={buyBook}><button className="btn">{text.buyHandbook} · {formatPrice(HANDBOOK.cents, HANDBOOK.currency)}</button></form>
+        <Link className="mt-4 inline-block text-blue" href="/linux-lab">{text.redeemHandbook}</Link>
       </section>
       <div className="mt-10">
         {courses?.length ? (
@@ -52,6 +55,7 @@ export default async function CoursesPage() {
             {courses.map((c) => (
               <CourseCard
                 key={c.slug}
+                locale={locale}
                 course={c as unknown as Course}
                 lessons={(c.lessons as unknown as { count: number }[])?.[0]?.count}
                 ebookPurchaseId={c.slug === AGENTIC_AI_ROADMAP_SLUG ? c.id : undefined}

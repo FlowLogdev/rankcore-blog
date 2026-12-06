@@ -7,6 +7,9 @@ import { StreamPlayer } from "@/components/stream-player";
 import { PublishedTime } from "@/components/published-time";
 import { SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
+import { getTranslator } from "@/lib/localization/content";
 import { getProfile } from "@/lib/auth";
 import { Downloads } from "@/components/downloads";
 import { parseAttachments } from "@/lib/embeds";
@@ -46,10 +49,15 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const profilePromise = getProfile();
   const post = await postPromise;
   if (!post) notFound();
-  const [profile, reactions] = await Promise.all([
+  const [profile, reactions, language] = await Promise.all([
     profilePromise,
     post.status === "published" ? getReactionSnapshot(post.id) : Promise.resolve(null),
+    getBlogLanguage(),
   ]);
+  const locale = post.status === "published" ? language.locale : "en";
+  const text = messages[locale];
+  const translateText = await getTranslator(locale);
+  const title = translateText(post.title);
   const downloads = parseAttachments(post.attachments)
     .filter((a) => a.url)
     .map((a) => ({ ...a, href: `${a.url}?download=${encodeURIComponent(a.name)}` }));
@@ -72,30 +80,30 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       {post.status !== "published" ? (
         <p className="mb-6 rounded-md border border-yellow-700 bg-yellow-950/40 px-3 py-2 text-sm text-yellow-200">Draft preview — only admins can see this.</p>
       ) : null}
-      <Link href="/blog" className="text-sm text-blue hover:underline">← All posts</Link>
-      <h1 className="mt-4 text-4xl md:text-5xl">{post.title}</h1>
+      <Link href="/blog" className="text-sm text-blue hover:underline">← {text.allPosts}</Link>
+      <h1 className="mt-4 text-4xl md:text-5xl">{title}</h1>
       <p className="mt-3 text-sm text-muted">
-        <PublishedTime iso={post.published_at ?? post.created_at} />
+        <PublishedTime iso={post.published_at ?? post.created_at} locale={locale} />
         {post.tags.length > 0 ? ` · ${post.tags.join(", ")}` : null}
       </p>
-      {reactions ? <PostReactions variant="compact" /> : null}
+      {reactions ? <PostReactions variant="compact" locale={locale} /> : null}
       {post.video_uid ? (
-        <div className="mt-8"><StreamPlayer videoUid={post.video_uid} title={post.title} /></div>
+        <div className="mt-8"><StreamPlayer videoUid={post.video_uid} title={title} /></div>
       ) : post.cover_image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={post.cover_image_url} alt="" className="mt-8 w-full rounded-xl border border-line" />
       ) : null}
-      <div className="mt-10"><Markdown>{post.content}</Markdown></div>
-      <Downloads files={downloads} />
-      {reactions ? <PostReactions variant="full" /> : null}
+      <div className="mt-10"><Markdown locale={locale}>{post.content}</Markdown></div>
+      <Downloads files={downloads} locale={locale} />
+      {reactions ? <PostReactions variant="full" locale={locale} /> : null}
       <div className="card mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-semibold">Want to go deeper?</p>
-          <p className="text-sm text-muted">Our step-by-step video courses turn these ideas into results.</p>
+          <p className="font-semibold">{text.goDeeper}</p>
+          <p className="text-sm text-muted">{text.coursePrompt}</p>
         </div>
-        <Link href="/courses" className="btn">See courses</Link>
+        <Link href="/courses" className="btn">{text.seeCourses}</Link>
       </div>
-      {post.status === "published" ? <Comments postId={post.id} slug={post.slug} profile={profile} /> : null}
+      {post.status === "published" ? <Comments postId={post.id} slug={post.slug} profile={profile} locale={locale} /> : null}
     </article>
   );
 

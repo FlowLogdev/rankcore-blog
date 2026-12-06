@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser, isEnrolled } from "@/lib/auth";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
+import { getTranslator } from "@/lib/localization/content";
 import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
@@ -40,11 +43,14 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const res = await getCourse(slug);
+  const [sp, res, language] = await Promise.all([searchParams, getCourse(slug), getBlogLanguage()]);
   if (!res) notFound();
   const { course, lessons } = res;
 
+  const locale = course.status === "published" ? language.locale : "en";
+  const text = messages[locale];
+  const translateText = await getTranslator(locale);
+  const title = translateText(course.title);
   const ebook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
   const user = await getUser();
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
@@ -52,9 +58,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
 
   const heading = (
     <>
-      <p className="eyebrow mb-3">{ebook ? "Ebook + Python labs" : "Course"}</p>
-      <h1 className="text-4xl md:text-5xl">{course.title}</h1>
-      {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{course.subtitle}</p>}
+      <p className="eyebrow mb-3">{ebook ? text.ebookLabs : text.course}</p>
+      <h1 className="text-4xl md:text-5xl">{title}</h1>
+      {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{translateText(course.subtitle)}</p>}
     </>
   );
 
@@ -72,28 +78,28 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     <div className="shell py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {sp.canceled && (
-        <p className="mb-6 rounded-md border border-line bg-panel px-4 py-3 text-sm text-muted">Checkout was canceled — you haven&apos;t been charged.</p>
+        <p className="mb-6 rounded-md border border-line bg-panel px-4 py-3 text-sm text-muted">{text.checkoutCanceled}</p>
       )}
-      <Link href="/courses" className="text-sm text-blue hover:underline">← All courses</Link>
+      <Link href="/courses" className="text-sm text-blue hover:underline">← {text.allCourses}</Link>
       {ebook && <header className="mt-6">{heading}</header>}
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           {!ebook && heading}
           <div className="mt-8">
             {course.trailer_video_uid ? (
-              <StreamPlayer videoUid={course.trailer_video_uid} title={`${course.title} trailer`} />
+              <StreamPlayer videoUid={course.trailer_video_uid} title={`${title} · ${text.trailer}`} />
             ) : course.cover_image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={course.cover_image_url} alt="" className="w-full rounded-xl border border-line" />
             ) : null}
           </div>
-          <div className="mt-10"><Markdown>{course.description}</Markdown></div>
+          <div className="mt-10"><Markdown locale={locale}>{course.description}</Markdown></div>
 
           {(!ebook || lessons.length > 0) && <>
-          <h2 className="mt-14 text-2xl">Curriculum</h2>
+          <h2 className="mt-14 text-2xl">{text.curriculum}</h2>
           <p className="mt-1 text-sm text-muted">
-            {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
-            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min total`}
+            {text.lessonCount(lessons.length)}
+            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} ${text.totalMinutes}`}
           </p>
           <ol className="card mt-5 divide-y divide-line">
             {lessons.map((l, i) => {
@@ -103,18 +109,18 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                   <span className="w-6 text-sm text-muted">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     {open ? (
-                      <Link href={`/learn/${course.slug}/${l.id}`} className="hover:text-blue">{l.title}</Link>
+                      <Link href={`/learn/${course.slug}/${l.id}`} className="hover:text-blue">{translateText(l.title)}</Link>
                     ) : (
-                      <span>{l.title}</span>
+                      <span>{translateText(l.title)}</span>
                     )}
-                    {l.is_preview && !enrolled && <span className="ml-2 rounded bg-[#1b2a4a] px-1.5 py-0.5 text-xs text-blue">Free preview</span>}
+                    {l.is_preview && !enrolled && <span className="ml-2 rounded bg-[#1b2a4a] px-1.5 py-0.5 text-xs text-blue">{text.preview}</span>}
                   </div>
                   <span className="text-sm text-muted">{formatDuration(l.duration_seconds)}</span>
-                  {!open && <span aria-label="Locked" title="Enroll to unlock">🔒</span>}
+                  {!open && <span aria-label={text.locked} title={text.unlock}>🔒</span>}
                 </li>
               );
             })}
-            {lessons.length === 0 && <li className="px-5 py-6 text-sm text-muted">Lessons are being recorded.</li>}
+            {lessons.length === 0 && <li className="px-5 py-6 text-sm text-muted">{text.lessonsComing}</li>}
           </ol>
           </>}
         </div>
@@ -122,38 +128,38 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <aside className={`${ebook ? "order-first lg:order-none " : ""}lg:sticky lg:top-24 lg:self-start`}>
           <div className="card p-6">
             <p className="text-3xl font-bold">{formatPrice(course.price_cents, course.currency)}</p>
-            <p className="mt-1 text-sm text-muted">{course.price_cents ? (ebook ? "One-time purchase · PDF and Python labs ZIP" : "One-time payment · lifetime access") : "Free with an account"}</p>
+            <p className="mt-1 text-sm text-muted">{course.price_cents ? (ebook ? text.oneTimeEbook : text.lifetime) : text.freeAccount}</p>
             {ebook && pythonSimulatorEnabled() && (
-              <p className="mt-2 text-xs text-muted">The online Python Simulator is a separate subscription.</p>
+              <p className="mt-2 text-xs text-muted">{text.separateSimulator}</p>
             )}
             {course.status !== "published" ? (
               <p className="mt-6 text-sm text-yellow-200">Draft — publish this course to sell it.</p>
             ) : enrolled ? (
-              <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">{ebook ? "Access ebook and labs" : "Continue learning →"}</Link>
+              <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">{ebook ? text.accessEbook : `${text.continueLearning} →`}</Link>
             ) : (
               <>
                 <form action={enrollAction} className="mt-6">
                   <input type="hidden" name="course_id" value={course.id} />
-                  <button className="btn w-full">{course.price_cents ? (ebook ? "Buy ebook" : "Buy course") : "Enroll for free"}</button>
+                  <button className="btn w-full">{course.price_cents ? (ebook ? text.buyEbook : text.buyCourse) : text.enrollFree}</button>
                 </form>
-                {course.price_cents > 0 ? <DigitalRefundCallout /> : null}
+                {course.price_cents > 0 ? <DigitalRefundCallout locale={locale} /> : null}
               </>
             )}
-            {!user && !enrolled && <p className="mt-3 text-xs text-muted">You&apos;ll create an account first, so your course is saved to it.</p>}
+            {!user && !enrolled && <p className="mt-3 text-xs text-muted">{text.accountFirst}</p>}
             <ul className="mt-6 grid gap-2 text-sm text-[#c3ccdf]">
               {ebook ? (
                 <>
-                  <li>✓ Ebook and Python project files</li>
-                  <li>✓ Download from your RankCore account</li>
+                  <li>✓ {text.ebookFiles}</li>
+                  <li>✓ {text.accountDownload}</li>
                 </>
               ) : (
                 <>
-                  <li>✓ {lessons.length} video lessons</li>
-                  <li>✓ Watch on desktop, tablet or phone</li>
-                  <li>✓ Track your progress</li>
+                  <li>✓ {text.videoLessons(lessons.length)}</li>
+                  <li>✓ {text.watchAnywhere}</li>
+                  <li>✓ {text.trackProgress}</li>
                 </>
               )}
-              {course.price_cents > 0 && <li>✓ Secure checkout by Stripe</li>}
+              {course.price_cents > 0 && <li>✓ {text.secureCheckout}</li>}
             </ul>
           </div>
         </aside>
