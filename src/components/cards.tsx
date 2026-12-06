@@ -72,7 +72,7 @@ export async function CourseCard({ course, lessons, ebookPurchaseId, locale = "e
         {course.subtitle && <p className="line-clamp-2 text-sm text-muted">{translateText(course.subtitle)}</p>}
         <div className="mt-auto flex items-center justify-between pt-3 text-sm">
           <span className="font-semibold text-ink">{formatPrice(course.price_cents, course.currency)}</span>
-          {lessons !== undefined && <span className="text-muted">{text.lessonCount(lessons)}</span>}
+          {typeof lessons === "number" && lessons > 0 && <span className="text-muted">{text.lessonCount(lessons)}</span>}
         </div>
       </div>
     </Link>
