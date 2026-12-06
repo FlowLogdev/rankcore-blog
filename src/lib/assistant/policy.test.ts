@@ -35,6 +35,7 @@ test("an off-blog question with no matching post does not take a decline path", 
   const text = policy([]);
   assert.match(text, /RETRIEVAL: none/);
   assert.match(text, /Do not decline/);
+  assert.match(text, /Start with one short sentence/);
   assert.match(text, /step-by-step/);
   assert.match(text, /commands to run/);
   assert.match(text, /not covered on the blog yet/);
