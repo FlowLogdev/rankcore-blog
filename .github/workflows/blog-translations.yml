@@ -73,7 +73,8 @@ jobs:
             gzip -n -c "src/lib/localization/generated/$language.json" > "$RUNNER_TEMP/blog-translation-output/v1/$language.json.gz"
           done
           cd "$RUNNER_TEMP/blog-translation-output"
-          git add v1/es.json.gz v1/pt.json.gz
+          printf '%s\n' '{"git":{"deploymentEnabled":{"blog-translations":false}}}' > vercel.json
+          git add v1/es.json.gz v1/pt.json.gz vercel.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh published blog translations"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/blog-translations
