@@ -155,14 +155,11 @@ export function ChatAssistant() {
             {messages.length === 0 ? (
               <div className="rc-assistant-msg assistant">
                 <p>
-                  Hi, I&apos;m the RankCore Assistant. Ask a question about topics
-                  covered on this blog and I&apos;ll answer from published posts and
-                  link the sources. If something isn&apos;t covered here, I&apos;ll
-                  point you to{" "}
-                  <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer">
-                    rankcore.ai
-                  </a>
-                  .
+                  Hi, I&apos;m the RankCore Assistant. Ask about a post on this blog, or
+                  about technology, AI, cloud, DevOps, and programming. When a
+                  published post covers it, I&apos;ll answer from that post and link
+                  it. If it isn&apos;t on the blog yet, I&apos;ll still walk you through
+                  a concrete way to get it done.
                 </p>
               </div>
             ) : null}
