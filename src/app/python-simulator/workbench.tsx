@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { lessons } from "./lessons";
+import type { lessons as simulatorLessons } from "./lessons";
 import { runnerFrame } from "./runtime";
 
 const progressKey = "rankcore:python:completed:v1";
 const draftKey = (day: number) => "rankcore:python:day:" + day;
 type RunState = "idle" | "loading" | "running" | "passed" | "review" | "error";
 
-function restoreDraft(day: number) {
-  try { return localStorage.getItem(draftKey(day)) ?? lessons[day].starter; }
-  catch { return lessons[day].starter; }
+function restoreDraft(day: number, starter: string) {
+  try { return localStorage.getItem(draftKey(day)) ?? starter; }
+  catch { return starter; }
 }
 
-export function PythonWorkbench({ initialDay }: { initialDay: number }) {
+export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
+  initialDay: number;
+  lessons: typeof simulatorLessons;
+  paidUntil: string | null;
+}) {
   const [day, setDay] = useState(initialDay);
   const [code, setCode] = useState(lessons[initialDay].starter);
   const [completed, setCompleted] = useState<number[]>([]);
@@ -58,7 +62,7 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
     window.addEventListener("message", receive);
     frame.current?.contentWindow?.postMessage({ type: "hello" }, "*");
     const restore = requestAnimationFrame(() => {
-      setCode(restoreDraft(initialDay));
+      setCode(restoreDraft(initialDay, lessons[initialDay].starter));
       try {
         const saved: unknown = JSON.parse(localStorage.getItem(progressKey) ?? "[]");
         if (Array.isArray(saved)) {
@@ -72,7 +76,18 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
       cancelAnimationFrame(restore);
       window.clearTimeout(pending.current?.timer);
     };
-  }, [initialDay]);
+  }, [initialDay, lessons]);
+
+  useEffect(() => {
+    if (!paidUntil) return;
+    const check = () => { if (Date.parse(paidUntil) <= Date.now()) window.location.reload(); };
+    const timer = window.setInterval(check, 30000);
+    window.addEventListener("focus", check);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, [paidUntil]);
 
   useEffect(() => {
     if (!completed.length) return;
@@ -97,7 +112,7 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
   function choose(index: number) {
     if (pending.current) stop("");
     setDay(index);
-    setCode(restoreDraft(index));
+    setCode(restoreDraft(index, lessons[index].starter));
     setStdin("");
     setOutput("");
     setState("idle");
@@ -107,6 +122,10 @@ export function PythonWorkbench({ initialDay }: { initialDay: number }) {
   }
 
   function run() {
+    if (paidUntil && Date.parse(paidUntil) <= Date.now()) {
+      window.location.reload();
+      return;
+    }
     if (!ready || pending.current || !frame.current?.contentWindow) return;
     const id = ++serial.current;
     pending.current = {
