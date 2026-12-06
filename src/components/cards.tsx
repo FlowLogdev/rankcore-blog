@@ -64,7 +64,7 @@ export function CourseCard({ course, lessons, ebookPurchaseId }: {
         {course.subtitle && <p className="line-clamp-2 text-sm text-muted">{course.subtitle}</p>}
         <div className="mt-auto flex items-center justify-between pt-3 text-sm">
           <span className="font-semibold text-ink">{formatPrice(course.price_cents, course.currency)}</span>
-          {lessons !== undefined && <span className="text-muted">{lessons} lesson{lessons === 1 ? "" : "s"}</span>}
+          {typeof lessons === "number" && lessons > 0 && <span className="text-muted">{lessons} lesson{lessons === 1 ? "" : "s"}</span>}
         </div>
       </div>
     </Link>

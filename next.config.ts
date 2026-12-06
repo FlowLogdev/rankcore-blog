@@ -16,8 +16,12 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    // Signup and password recovery email callbacks are registered on the blog origin.
     return [{
+      source: "/courses/rag-from-your-first-search-to-production-ai",
+      destination: "/courses/rag",
+      permanent: true,
+    }, {
+      // Signup and password recovery email callbacks are registered on the blog origin.
       source: "/:authPath(signup|forgot-password)",
       has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
       destination: "https://blog.rankcore.ai/:authPath",

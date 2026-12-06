@@ -8,7 +8,7 @@ import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
-import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
+import { AGENTIC_AI_ROADMAP_SLUG, RAG_COURSE_DESCRIPTION, RAG_COURSE_SLUG } from "@/lib/academy-products";
 import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
@@ -30,11 +30,13 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
   const res = await getCourse(slug);
   if (!res) return {};
   const { course } = res;
+  const description = course.slug === RAG_COURSE_SLUG ? RAG_COURSE_DESCRIPTION : course.subtitle ?? undefined;
   return {
     title: course.title,
-    description: course.subtitle ?? undefined,
+    description,
+    robots: course.status === "published" ? undefined : { index: false },
     alternates: { canonical: `/courses/${course.slug}` },
-    openGraph: { title: course.title, description: course.subtitle ?? undefined, images: course.cover_image_url ? [course.cover_image_url] : undefined },
+    openGraph: { title: course.title, description, images: course.cover_image_url ? [course.cover_image_url] : undefined },
   };
 }
 
@@ -45,7 +47,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   if (!res) notFound();
   const { course, lessons } = res;
 
-  const ebook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
+  const ragEbook = course.slug === RAG_COURSE_SLUG;
+  const roadmapEbook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
+  const ebook = ragEbook || roadmapEbook;
   const user = await getUser();
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
@@ -55,6 +59,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       <p className="eyebrow mb-3">{ebook ? "Ebook + Python labs" : "Course"}</p>
       <h1 className="text-4xl md:text-5xl">{course.title}</h1>
       {course.subtitle && <p className="mt-4 text-lg text-[#bdc8dd]">{course.subtitle}</p>}
+      {ragEbook && <p className="mt-2 text-muted">458-page ebook and companion Python labs by Fabio Almeida</p>}
     </>
   );
 
@@ -62,7 +67,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     "@context": "https://schema.org",
     "@type": "Course",
     name: course.title,
-    description: course.subtitle ?? course.title,
+    description: ragEbook ? RAG_COURSE_DESCRIPTION : course.subtitle ?? course.title,
     url: `${SITE_URL}/courses/${course.slug}`,
     provider: organizationEntity,
     offers: { "@type": "Offer", price: (course.price_cents / 100).toFixed(2), priceCurrency: course.currency.toUpperCase(), category: course.price_cents ? "Paid" : "Free" },
@@ -123,7 +128,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           <div className="card p-6">
             <p className="text-3xl font-bold">{formatPrice(course.price_cents, course.currency)}</p>
             <p className="mt-1 text-sm text-muted">{course.price_cents ? (ebook ? "One-time purchase · PDF and Python labs ZIP" : "One-time payment · lifetime access") : "Free with an account"}</p>
-            {ebook && pythonSimulatorEnabled() && (
+            {roadmapEbook && pythonSimulatorEnabled() && (
               <p className="mt-2 text-xs text-muted">The online Python Simulator is a separate subscription.</p>
             )}
             {course.status !== "published" ? (
@@ -143,8 +148,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             <ul className="mt-6 grid gap-2 text-sm text-[#c3ccdf]">
               {ebook ? (
                 <>
-                  <li>✓ Ebook and Python project files</li>
+                  <li>✓ {ragEbook ? "458-page ebook and companion Python labs" : "Ebook and Python project files"}</li>
                   <li>✓ Download from your RankCore account</li>
+                  {lessons.length > 0 && <li>✓ {lessons.length} video {lessons.length === 1 ? "lesson" : "lessons"}</li>}
                 </>
               ) : (
                 <>
