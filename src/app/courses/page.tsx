@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
+import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundBanner } from "@/components/digital-refund-notice";
 import { HANDBOOK } from "@/lib/linux-lab/product";
 import { buyBook } from "@/app/linux-lab/actions";
@@ -11,7 +12,7 @@ import type { Course } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Courses",
-  description: "Explore RankCore courses, the free Python Simulator, and the Linux Command Handbook.",
+  description: "Explore RankCore courses, the Python Simulator, and the Linux Command Handbook.",
   alternates: { canonical: "/courses" },
 };
 
@@ -32,7 +33,9 @@ export default async function CoursesPage() {
       <section className="card mt-8 max-w-4xl p-6">
         <h2 className="text-2xl"><Link href="/python-simulator">Python Simulator</Link></h2>
         <p className="my-4 max-w-2xl text-muted">
-          Work through 30 free exercises and run Python in your browser.
+          {pythonSimulatorEnabled()
+            ? "Practice Python in your browser with 30 exercises for $19.99 per month."
+            : "Work through 30 free exercises and run Python in your browser."}
         </p>
         <Link href="/python-simulator" className="btn">Open Python Simulator</Link>
       </section>

@@ -9,6 +9,7 @@ import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
 import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
+import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
 
@@ -121,7 +122,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <aside className={`${ebook ? "order-first lg:order-none " : ""}lg:sticky lg:top-24 lg:self-start`}>
           <div className="card p-6">
             <p className="text-3xl font-bold">{formatPrice(course.price_cents, course.currency)}</p>
-            <p className="mt-1 text-sm text-muted">{course.price_cents ? "One-time payment · lifetime access" : "Free with an account"}</p>
+            <p className="mt-1 text-sm text-muted">{course.price_cents ? (ebook ? "One-time purchase · PDF and Python labs ZIP" : "One-time payment · lifetime access") : "Free with an account"}</p>
+            {ebook && pythonSimulatorEnabled() && (
+              <p className="mt-2 text-xs text-muted">The online Python Simulator is a separate subscription.</p>
+            )}
             {course.status !== "published" ? (
               <p className="mt-6 text-sm text-yellow-200">Draft — publish this course to sell it.</p>
             ) : enrolled ? (
