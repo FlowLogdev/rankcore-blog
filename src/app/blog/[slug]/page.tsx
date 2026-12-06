@@ -13,6 +13,13 @@ import { parseAttachments } from "@/lib/embeds";
 import { PostReactions, PostReactionsProvider } from "@/components/post-reactions";
 import { getReactionSnapshot } from "@/lib/reactions/data";
 import { Comments } from "./comments";
+import { RAG_COURSE_PATH } from "@/lib/academy-products";
+
+const RAG_GUIDES = new Set([
+  "what-is-rag-retrieval-augmented-generation-explained",
+  "rag-vs-cag-retrieval-vs-cache-augmented-generation",
+  "reranking-for-rag-full-guide-from-zero-to-advanced",
+]);
 import type { Post } from "@/lib/types";
 
 async function getPost(slug: string) {
@@ -66,6 +73,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     publisher: organizationEntity,
   };
 
+  const ragGuide = RAG_GUIDES.has(post.slug);
   const article = (
     <article className="shell post-page max-w-3xl pt-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
@@ -91,9 +99,11 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <div className="card mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-semibold">Want to go deeper?</p>
-          <p className="text-sm text-muted">Our step-by-step video courses turn these ideas into results.</p>
+          <p className="text-sm text-muted">
+            {ragGuide ? "Build a production RAG system with Fabio Almeida’s ebook and companion Python labs." : "Explore self-paced courses, ebooks, and hands-on labs."}
+          </p>
         </div>
-        <Link href="/courses" className="btn">See courses</Link>
+        <Link href={ragGuide ? RAG_COURSE_PATH : "/courses"} className="btn">{ragGuide ? "Explore the RAG ebook" : "See courses"}</Link>
       </div>
       {post.status === "published" ? <Comments postId={post.id} slug={post.slug} profile={profile} /> : null}
     </article>
