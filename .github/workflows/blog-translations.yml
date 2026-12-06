@@ -1,0 +1,80 @@
+name: Refresh blog translations
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 */4 * * *"
+
+concurrency:
+  group: blog-translations
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install the offline translation tools
+        run: |
+          npm ci --ignore-scripts
+          python3 -m venv "$RUNNER_TEMP/blog-translation-venv"
+          "$RUNNER_TEMP/blog-translation-venv/bin/pip" install ctranslate2==4.8.2 sentencepiece==0.2.1
+          mkdir -p "$RUNNER_TEMP/blog-translation-models"
+          cd "$RUNNER_TEMP/blog-translation-models"
+          curl --fail --silent --show-error --location --max-time 120 --retry 3 https://argos-net.com/v1/translate-en_es-1_0.argosmodel -o es.zip
+          curl --fail --silent --show-error --location --max-time 120 --retry 3 https://argos-net.com/v1/translate-en_pb-1_9.argosmodel -o pt.zip
+          printf '%s\n' 'd698d0ef87ad70d5d184b7fa6965905bf4368f09a2bb9ffb165a79bac96af0c4  es.zip' '1d1cd5e9540c6b38c258bed002a42d3b311b8a189acb74feaa311ef30d175c5b  pt.zip' | sha256sum -c -
+          unzip -q es.zip
+          unzip -q pt.zip
+
+      - name: Load previous translations
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --heads origin blog-translations; then
+            git fetch origin blog-translations
+            git worktree add --detach "$RUNNER_TEMP/blog-translation-output" FETCH_HEAD
+            for language in es pt; do
+              gzip -dc "$RUNNER_TEMP/blog-translation-output/v1/$language.json.gz" > "src/lib/localization/generated/$language.json"
+            done
+          else
+            lookup_status=$?
+            if [[ "$lookup_status" != 2 ]]; then exit "$lookup_status"; fi
+            git worktree add --orphan -b blog-translations "$RUNNER_TEMP/blog-translation-output"
+          fi
+
+      - name: Translate published content without an API
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.BLOG_TRANSLATION_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BLOG_TRANSLATION_SUPABASE_PUBLISHABLE_KEY }}
+          BLOG_TRANSLATION_MODELS: ${{ runner.temp }}/blog-translation-models
+          BLOG_TRANSLATION_PYTHON: ${{ runner.temp }}/blog-translation-venv/bin/python
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-blog-translations.mjs
+
+      - name: Publish translations for the blog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/blog-translation-output/v1"
+          for language in es pt; do
+            gzip -n -c "src/lib/localization/generated/$language.json" > "$RUNNER_TEMP/blog-translation-output/v1/$language.json.gz"
+          done
+          cd "$RUNNER_TEMP/blog-translation-output"
+          printf '%s\n' '{"git":{"deploymentEnabled":{"blog-translations":false}}}' > vercel.json
+          git add v1/es.json.gz v1/pt.json.gz vercel.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh published blog translations"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/blog-translations

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { messages } from "@/lib/localization/messages";
+import type { Locale } from "@/lib/localization/locale";
 import { visiblePages } from "@/lib/pagination";
 
 const pageLink =
@@ -13,14 +15,17 @@ export function Pagination({
   totalPages,
   hrefFor,
   label = "Pagination",
+  locale = "en",
 }: {
   page: number;
   totalPages: number;
   hrefFor: (page: number) => string;
   label?: string;
+  locale?: Locale;
 }) {
   if (totalPages < 1) return null;
-  const summary = `Page ${page} of ${totalPages}`;
+  const text = messages[locale];
+  const summary = text.pageSummary(page, totalPages);
   if (totalPages === 1) {
     return <p className="mt-8 text-center text-sm text-muted">{summary}</p>;
   }
@@ -33,11 +38,11 @@ export function Pagination({
       <p className="mb-1 w-full text-center text-sm text-muted">{summary}</p>
       {prev ? (
         <Link href={prev} rel="prev" className={edgeLink}>
-          Prev
+          {text.previous}
         </Link>
       ) : (
         <span className={edgeDisabled} aria-disabled="true">
-          Prev
+          {text.previous}
         </span>
       )}
       <ol className="flex flex-wrap items-center justify-center gap-2">
@@ -63,11 +68,11 @@ export function Pagination({
       </ol>
       {next ? (
         <Link href={next} rel="next" className={edgeLink}>
-          Next
+          {text.next}
         </Link>
       ) : (
         <span className={edgeDisabled} aria-disabled="true">
-          Next
+          {text.next}
         </span>
       )}
     </nav>

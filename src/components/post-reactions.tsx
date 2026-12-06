@@ -2,13 +2,11 @@
 
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { applyToggle, nextReactionOp, parseSnapshot } from "@/lib/reactions/toggle";
+import { messages } from "@/lib/localization/messages";
+import type { Locale } from "@/lib/localization/locale";
 import { REACTIONS, type ReactionName, type ReactionSnapshot } from "@/lib/reactions/types";
 
-const LABELS: Record<ReactionName, string> = {
-  up: "Thumbs up",
-  down: "Thumbs down",
-  heart: "Heart",
-};
+const reactionLabels = { up: "thumbsUp", down: "thumbsDown", heart: "heart" } as const;
 
 type Variant = "compact" | "full";
 
@@ -127,7 +125,8 @@ export function PostReactionsProvider({
   );
 }
 
-export function PostReactions({ variant }: { variant: Variant }) {
+export function PostReactions({ variant, locale = "en" }: { variant: Variant; locale?: Locale }) {
+  const text = messages[locale];
   const ctx = useContext(ReactionsContext);
   if (!ctx) return null;
   const { snapshot, busy, error, errorVariant, toggle } = ctx;
@@ -137,7 +136,7 @@ export function PostReactions({ variant }: { variant: Variant }) {
     <div
       className={`post-reactions${variant === "compact" ? " is-compact" : " is-full"}`}
       role="group"
-      aria-label={variant === "compact" ? "Post reactions" : "Post reactions, after the article"}
+      aria-label={variant === "compact" ? text.postReactions : text.endReactions}
       aria-busy={busy}
     >
       {REACTIONS.map((reaction) => {
@@ -149,7 +148,7 @@ export function PostReactions({ variant }: { variant: Variant }) {
             type="button"
             className={`post-reaction is-${reaction}${active ? " is-active" : ""}`}
             aria-pressed={active}
-            aria-label={`${LABELS[reaction]}, ${count}`}
+            aria-label={`${text[reactionLabels[reaction]]}, ${count}`}
             onClick={() => toggle(reaction, variant)}
           >
             {reaction === "heart" ? (
@@ -163,7 +162,7 @@ export function PostReactions({ variant }: { variant: Variant }) {
       })}
       {showError ? (
         <p role="alert" className="post-reaction-error">
-          {error}
+          {text.reactionError}
         </p>
       ) : null}
     </div>

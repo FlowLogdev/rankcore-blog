@@ -3,6 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Empty, PostCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
 import { blogPagePath, isPageInRange, parsePageParam, totalPagesFor } from "@/lib/pagination";
+import { getBlogLanguage } from "@/lib/localization/server";
+import { messages } from "@/lib/localization/messages";
 import { getPublishedPostsPage } from "@/lib/posts";
 
 const description = "Articles and video tutorials on AI, SEO and growth.";
@@ -33,26 +35,27 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
   // ?page=1 duplicates /blog. Send it to the canonical list.
   if (raw !== undefined && page === 1) permanentRedirect("/blog");
 
-  const { posts, total } = await getPublishedPostsPage(page);
+  const [{ posts, total }, { locale }] = await Promise.all([getPublishedPostsPage(page), getBlogLanguage()]);
+  const text = messages[locale];
   const totalPages = totalPagesFor(total);
   if (!isPageInRange(page, total)) notFound();
 
   return (
     <div className="shell py-14">
-      <p className="eyebrow mb-3">Blog</p>
-      <h1 className="text-4xl md:text-6xl">Articles &amp; video tutorials</h1>
+      <p className="eyebrow mb-3">{text.blog}</p>
+      <h1 className="text-4xl md:text-6xl">{text.articleList}</h1>
       <div className="mt-10">
         {posts.length ? (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((p) => (
-                <PostCard key={p.slug} post={p} />
+                <PostCard key={p.slug} post={p} locale={locale} />
               ))}
             </div>
-            <Pagination page={page} totalPages={totalPages} hrefFor={blogPagePath} label="Posts" />
+            <Pagination page={page} totalPages={totalPages} hrefFor={blogPagePath} label={text.posts} locale={locale} />
           </>
         ) : (
-          <Empty>No posts yet — check back soon.</Empty>
+          <Empty>{text.noPosts}</Empty>
         )}
       </div>
     </div>

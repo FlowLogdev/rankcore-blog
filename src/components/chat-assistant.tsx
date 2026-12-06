@@ -7,6 +7,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { MAX_MESSAGE_CHARS } from "@/lib/assistant/constants";
 import { currentPostSlug } from "@/lib/assistant/slug";
+import { assistantMessages } from "@/lib/localization/assistant";
+import type { Locale } from "@/lib/localization/locale";
 import { MAIN_SITE } from "@/lib/site";
 
 function allowedHref(href?: string) {
@@ -45,7 +47,8 @@ function AssistantMarkdown({ text }: { text: string }) {
   );
 }
 
-export function ChatAssistant() {
+export function ChatAssistant({ locale = "en" }: { locale?: Locale }) {
+  const labels = assistantMessages[locale];
   const pathname = usePathname();
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -78,11 +81,7 @@ export function ChatAssistant() {
 
   const busy = status === "submitted" || status === "streaming";
   const charsLeft = MAX_MESSAGE_CHARS - input.length;
-  const remainingLabel = useMemo(() => {
-    if (charsLeft < 0) return `${Math.abs(charsLeft)} over limit`;
-    if (charsLeft <= 80) return `${charsLeft} left`;
-    return "";
-  }, [charsLeft]);
+  const remainingLabel = charsLeft <= 80 ? labels.remaining(charsLeft) : "";
 
   const hidden = pathname?.startsWith("/admin");
 
@@ -135,12 +134,12 @@ export function ChatAssistant() {
             <div className="brand-mark" aria-hidden="true" />
             <div>
               <h2 id={titleId}>RankCore Assistant</h2>
-              <p>Answers from published posts on this blog.</p>
+              <p>{labels.description}</p>
             </div>
             <button
               type="button"
               className="rc-assistant-icon-btn"
-              aria-label="Close chat"
+              aria-label={labels.close}
               onClick={() => {
                 if (busy) stop();
                 setOpen(false);
@@ -155,11 +154,7 @@ export function ChatAssistant() {
             {messages.length === 0 ? (
               <div className="rc-assistant-msg assistant">
                 <p>
-                  Hi, I&apos;m the RankCore Assistant. Ask about a post on this blog, or
-                  about technology, AI, cloud, DevOps, and programming. When a
-                  published post covers it, I&apos;ll answer from that post and link
-                  it. If it isn&apos;t on the blog yet, I&apos;ll still walk you through
-                  a concrete way to get it done.
+                  {labels.greeting}
                 </p>
               </div>
             ) : null}
@@ -173,14 +168,14 @@ export function ChatAssistant() {
               return (
                 <div key={message.id} className={`rc-assistant-msg ${message.role}`}>
                   <p className="rc-assistant-who">
-                    {message.role === "user" ? "You" : "RankCore Assistant"}
+                    {message.role === "user" ? labels.you : "RankCore Assistant"}
                   </p>
                   {message.role === "assistant" ? (
                     text ? (
                       <AssistantMarkdown text={text} />
                     ) : (
                       <p>
-                        I couldn&apos;t finish an answer just now. Please try again, or visit{" "}
+                        {labels.incomplete}
                         <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer">
                           rankcore.ai
                         </a>
@@ -195,12 +190,12 @@ export function ChatAssistant() {
             })}
             {status === "submitted" ? (
               <p className="rc-assistant-status" role="status">
-                Looking through published posts…
+                {labels.searching}
               </p>
             ) : null}
             {error ? (
               <p className="rc-assistant-error" role="alert">
-                Something went wrong. Please try again, or visit{" "}
+                {labels.error}
                 <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer">
                   rankcore.ai
                 </a>
@@ -217,7 +212,7 @@ export function ChatAssistant() {
             }}
           >
             <label htmlFor="rc-assistant-input" className="sr-only">
-              Question about this blog
+              {labels.question}
             </label>
             <textarea
               id="rc-assistant-input"
@@ -234,7 +229,7 @@ export function ChatAssistant() {
                 }
               }}
               disabled={busy}
-              placeholder="Ask about a topic on this blog…"
+              placeholder={labels.placeholder}
               autoComplete="off"
             />
             <div className="rc-assistant-actions">
@@ -243,11 +238,11 @@ export function ChatAssistant() {
               </span>
               {busy ? (
                 <button type="button" className="btn btn-ghost" onClick={() => stop()}>
-                  Stop
+                  {labels.stop}
                 </button>
               ) : (
                 <button type="submit" className="btn" disabled={!input.trim() || input.trim().length > MAX_MESSAGE_CHARS}>
-                  Send
+                  {labels.send}
                 </button>
               )}
             </div>
@@ -261,11 +256,11 @@ export function ChatAssistant() {
         className="rc-assistant-launcher"
         aria-expanded={open}
         aria-controls="rc-assistant-panel"
-        aria-label={open ? "RankCore Assistant is open" : "Open RankCore Assistant"}
+        aria-label={open ? labels.opened : labels.open}
         onClick={() => setOpen((value) => !value)}
       >
         <span className="brand-mark" aria-hidden="true" />
-        <span>Ask RankCore</span>
+        <span>{labels.ask}</span>
       </button>
     </div>
   );
