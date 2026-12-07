@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AGENTIC_AI_ROADMAP_SLUG } from "@/lib/academy-products";
+import { AGENTIC_AI_ROADMAP_SLUG, ENCRYPTION_EBOOK_SLUG } from "@/lib/academy-products";
 import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundBanner } from "@/components/digital-refund-notice";
 import { HANDBOOK } from "@/lib/linux-lab/product";
@@ -58,7 +58,7 @@ export default async function CoursesPage() {
                 locale={locale}
                 course={c as unknown as Course}
                 lessons={(c.lessons as unknown as { count: number }[])?.[0]?.count}
-                ebookPurchaseId={c.slug === AGENTIC_AI_ROADMAP_SLUG ? c.id : undefined}
+                ebookPurchaseId={c.slug === AGENTIC_AI_ROADMAP_SLUG || c.slug === ENCRYPTION_EBOOK_SLUG ? c.id : undefined}
               />
             ))}
           </div>

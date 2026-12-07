@@ -11,7 +11,7 @@ import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
-import { AGENTIC_AI_ROADMAP_SLUG, RAG_COURSE_DESCRIPTION, RAG_COURSE_SLUG } from "@/lib/academy-products";
+import { AGENTIC_AI_ROADMAP_SLUG, ENCRYPTION_EBOOK_SLUG, RAG_COURSE_DESCRIPTION, RAG_COURSE_SLUG } from "@/lib/academy-products";
 import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
@@ -55,7 +55,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const title = translateText(course.title);
   const ragEbook = course.slug === RAG_COURSE_SLUG;
   const roadmapEbook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
-  const ebook = ragEbook || roadmapEbook;
+  const ebook = ragEbook || roadmapEbook || course.slug === ENCRYPTION_EBOOK_SLUG;
+  const videoCount = lessons.filter((lesson) => Boolean(lesson.video_uid)).length;
   const user = await getUser();
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
@@ -156,7 +157,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                 <>
                   <li>✓ {ragEbook ? text.ragEbookFiles : text.ebookFiles}</li>
                   <li>✓ {text.accountDownload}</li>
-                  {lessons.length > 0 && <li>✓ {text.videoLessons(lessons.length)}</li>}
+                  {videoCount > 0 && <li>✓ {text.videoLessons(videoCount)}</li>}
                 </>
               ) : (
                 <>
