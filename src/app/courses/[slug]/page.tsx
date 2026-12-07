@@ -12,6 +12,7 @@ import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
 import { organizationEntity } from "@/lib/social";
 import type { Course, Lesson } from "@/lib/types";
 import { AGENTIC_AI_ROADMAP_SLUG, RAG_COURSE_DESCRIPTION, RAG_COURSE_SLUG } from "@/lib/academy-products";
+import { pythonCourse, pythonPortalHref } from "@/lib/python-course/product";
 import { pythonSimulatorEnabled } from "@/lib/python-simulator";
 import { DigitalRefundCallout } from "@/components/digital-refund-notice";
 import { enrollAction } from "./actions";
@@ -31,7 +32,7 @@ async function getCourse(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const res = await getCourse(slug);
-  if (!res) return {};
+  if (!res) return slug === pythonCourse.slug ? { title: pythonCourse.title, robots: { index: false } } : {};
   const { course } = res;
   const description = course.slug === RAG_COURSE_SLUG ? RAG_COURSE_DESCRIPTION : course.subtitle ?? undefined;
   return {
@@ -46,6 +47,16 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
 export default async function CoursePage({ params, searchParams }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
   const [sp, res, language] = await Promise.all([searchParams, getCourse(slug), getBlogLanguage()]);
+  if (!res && slug === pythonCourse.slug) {
+    return (
+      <div className="shell py-14">
+        <Link href="/courses" className="text-sm text-blue hover:underline">All courses</Link>
+        <h1 className="mt-5 text-4xl">{pythonCourse.title}</h1>
+        <p className="mt-4 max-w-xl text-muted">Explore 24 lessons, 24 labs, and three portfolio projects. Enrollment is currently closed.</p>
+        <Link className="btn mt-6" href={pythonPortalHref()}>Explore the Python course</Link>
+      </div>
+    );
+  }
   if (!res) notFound();
   const { course, lessons } = res;
 
@@ -55,7 +66,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const title = translateText(course.title);
   const ragEbook = course.slug === RAG_COURSE_SLUG;
   const roadmapEbook = course.slug === AGENTIC_AI_ROADMAP_SLUG;
-  const ebook = ragEbook || roadmapEbook;
+  const python = course.slug === pythonCourse.slug;
+  const ebook = ragEbook || roadmapEbook || python;
   const user = await getUser();
   const enrolled = user ? await isEnrolled(user.id, course.id) : false;
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
@@ -137,15 +149,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             {roadmapEbook && pythonSimulatorEnabled() && (
               <p className="mt-2 text-xs text-muted">{text.separateSimulator}</p>
             )}
-            {course.status !== "published" ? (
+            {course.status !== "published" || (python && course.price_cents <= 0) ? (
               <p className="mt-6 text-sm text-yellow-200">Draft — publish this course to sell it.</p>
             ) : enrolled ? (
-              <Link href={`/learn/${course.slug}`} className="btn mt-6 w-full">{ebook ? text.accessEbook : `${text.continueLearning} →`}</Link>
+              <Link href={python ? pythonPortalHref() : `/learn/${course.slug}`} className="btn mt-6 w-full">{python ? "Open the Python course" : ebook ? text.accessEbook : `${text.continueLearning} →`}</Link>
             ) : (
               <>
                 <form action={enrollAction} className="mt-6">
                   <input type="hidden" name="course_id" value={course.id} />
-                  <button className="btn w-full">{course.price_cents ? (ebook ? text.buyEbook : text.buyCourse) : text.enrollFree}</button>
+                  <button className="btn w-full">{python ? text.buyCourse : course.price_cents ? (ebook ? text.buyEbook : text.buyCourse) : text.enrollFree}</button>
                 </form>
                 {course.price_cents > 0 ? <DigitalRefundCallout locale={locale} /> : null}
               </>
@@ -156,7 +168,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                 <>
                   <li>✓ {ragEbook ? text.ragEbookFiles : text.ebookFiles}</li>
                   <li>✓ {text.accountDownload}</li>
-                  {lessons.length > 0 && <li>✓ {text.videoLessons(lessons.length)}</li>}
+                  {python ? <li>✓ 24 labs and 3 portfolio projects</li> : lessons.length > 0 && <li>✓ {text.videoLessons(lessons.length)}</li>}
                 </>
               ) : (
                 <>

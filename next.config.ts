@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
     }, {
       // Signup and password recovery email callbacks are registered on the blog origin.
       source: "/:authPath(signup|forgot-password)",
-      has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
+      has: [{ type: "host", value: "(?:linux\\.simulator|python)\\.rankcore\\.ai" }],
       destination: "https://blog.rankcore.ai/:authPath",
       permanent: false,
     }];
@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
       source: "/",
       has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
       destination: "/linux-simulator",
+    }, {
+      source: "/",
+      has: [{ type: "host", value: "python\\.rankcore\\.ai" }],
+      destination: "/python-course",
     }] };
   },
   async headers() {

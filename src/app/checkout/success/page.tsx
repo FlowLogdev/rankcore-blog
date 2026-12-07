@@ -1,3 +1,4 @@
+import { pythonCourse, pythonPortalHref } from "@/lib/python-course/product";
 import Link from "next/link";
 import { fulfillCheckout } from "@/lib/enroll";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ export default async function SuccessPage({ searchParams }: PageProps<"/checkout
           : "Your course is unlocked and saved to your account."}
       </p>
       <div className="mt-8 flex justify-center gap-3">
-        {courseSlug && <Link href={`/learn/${courseSlug}`} className="btn">Start learning →</Link>}
+        {courseSlug && <Link href={courseSlug === pythonCourse.slug ? pythonPortalHref() : `/learn/${courseSlug}`} className="btn">Start learning →</Link>}
         <Link href="/account" className="btn btn-ghost">My learning</Link>
       </div>
     </div>
