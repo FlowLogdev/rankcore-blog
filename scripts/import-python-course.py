@@ -13,7 +13,7 @@ parser.add_argument("--write", action="store_true")
 args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
-sections = ["Foundations", "Building programs", "Practical automation", "Professional practice"]
+sections = ["Foundations", "Software design", "Practical automation", "Professional practice"]
 local = {11, 17, 18, 19, 21, 22, 23}
 pages = re.split(r"\n--- PAGE \d+ ---\n", args.book_text.read_text().replace("\0", ""))
 metadata, lessons, projects = [], {}, {}

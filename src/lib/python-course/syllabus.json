@@ -45,42 +45,42 @@
     "number": 7,
     "slug": "files-pathlib-and-csv",
     "title": "Files, pathlib and CSV",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": true
   },
   {
     "number": 8,
     "slug": "exceptions-debugging-and-logging",
     "title": "Exceptions, debugging and logging",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": true
   },
   {
     "number": 9,
     "slug": "imports-virtual-environments-and-jupyter",
     "title": "Imports, virtual environments and Jupyter",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": true
   },
   {
     "number": 10,
     "slug": "classes-dataclasses-and-services",
     "title": "Classes, dataclasses and services",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": true
   },
   {
     "number": 11,
     "slug": "testing-with-unittest",
     "title": "Testing with unittest",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": false
   },
   {
     "number": 12,
     "slug": "iterators-and-generators",
     "title": "Iterators and generators",
-    "group": "Building programs",
+    "group": "Software design",
     "browser": true
   },
   {
