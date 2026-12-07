@@ -73,6 +73,9 @@ textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Me
   --tw-prose-pre-bg: #0b1019; --tw-prose-th-borders: var(--line); --tw-prose-td-borders: var(--line);
   --tw-prose-quote-borders: var(--blue); --tw-prose-captions: var(--muted); }
 
+/* Clear the 68px sticky header when a post heading is the scroll target. */
+.rc-markdown :where(h2, h3, h4) { scroll-margin-top: 5.5rem; }
+
 /* RankCore Assistant floating chat */
 .rc-assistant {
   position: fixed;
