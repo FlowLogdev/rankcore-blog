@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { getPythonCourseAccess } from "./access";
 import { pythonCourse } from "./product";
 
@@ -11,8 +12,10 @@ type Materials = {
 };
 
 export async function getPythonMaterials(): Promise<Materials | null> {
-  if (!(await getPythonCourseAccess()).allowed) return null;
-  const { data, error } = await createAdminClient().storage
+  const access = await getPythonCourseAccess();
+  if (!access.allowed) return null;
+  const client = process.env.SUPABASE_SECRET_KEY ? createAdminClient() : await createClient();
+  const { data, error } = await client.storage
     .from("course-files").download(`${pythonCourse.slug}/materials.json`);
   if (error || !data) {
     console.error("Python course materials are unavailable", error?.message);

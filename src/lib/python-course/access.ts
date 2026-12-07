@@ -26,7 +26,8 @@ export const getPythonCourseAccess = cache(async () => {
 export async function getPythonLessonRows(courseId: string) {
   const access = await getPythonCourseAccess();
   if (!access.allowed || access.course?.id !== courseId) throw new Error("Course access required.");
-  const { data, error } = await createAdminClient().from("lessons")
+  const client = process.env.SUPABASE_SECRET_KEY ? createAdminClient() : await createClient();
+  const { data, error } = await client.from("lessons")
     .select("id, position, video_uid").eq("course_id", courseId);
   if (error) throw error;
   return new Map(data.map((row) => [row.position, row]));

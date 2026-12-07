@@ -56,9 +56,8 @@ export default async function PythonCoursePage() {
                 {pythonSyllabus.filter((item) => item.group === group).map((item) => (
                   <li key={item.slug} className="flex items-baseline gap-3 py-2.5 text-sm">
                     <span className="w-6 shrink-0 font-mono text-amber-200">{completed.has(rows.get(item.number)?.id ?? "") ? "✓" : item.number}</span>
-                    {access.allowed
-                      ? <Link className="hover:underline" href={`${pythonCourse.path}/lesson/${item.slug}`}>{item.title}</Link>
-                      : <span>{item.title}</span>}
+                    <Link aria-label={access.allowed ? undefined : `${item.title} · enrollment required`}
+                      className="hover:underline" href={`${pythonCourse.path}/lesson/${item.slug}`}>{item.title}</Link>
                     <span className="ml-auto shrink-0 text-xs text-slate-400">{item.browser ? "Browser" : "Local"}</span>
                   </li>
                 ))}
