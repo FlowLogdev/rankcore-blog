@@ -11,7 +11,7 @@ if (!Number.isSafeInteger(priceCents) || priceCents <= 0 || !pdf || !zip) {
 }
 const slug = "python-from-first-line-to-portfolio";
 const syllabus = JSON.parse(await readFile(new URL("../src/lib/python-course/syllabus.json", import.meta.url), "utf8"));
-const materials = await readFile(new URL("../.python-course-private/materials.json", import.meta.url));
+const materials = JSON.parse(await readFile(new URL("../.python-course-private/materials.json", import.meta.url), "utf8"));
 const files = await Promise.all([
   [pdf, "application/pdf"], [zip, "application/zip"],
 ].map(async ([file, type]) => {
@@ -56,8 +56,7 @@ const missing = syllabus.filter(({ number }) => !existing.has(number)).map(({ nu
 }));
 if (missing.length) check(await supabase.from("lessons").insert(missing));
 
-const materialsPath = `${slug}/materials.json`;
-check(await supabase.storage.from("course-files").upload(materialsPath, materials, { contentType: "application/json", upsert: true }));
+check(await supabase.from("python_course_materials").upsert({ course_id: course.id, content: materials }, { onConflict: "course_id" }));
 for (const { path, bytes, type } of files) {
   check(await supabase.storage.from("course-files").upload(path, bytes, { contentType: type, upsert: true }));
 }
