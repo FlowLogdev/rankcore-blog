@@ -1,3 +1,4 @@
+import { pythonCourse, pythonPortalHref } from "@/lib/python-course/product";
 import { notFound, redirect } from "next/navigation";
 import { isEnrolled, requireUser } from "@/lib/auth";
 import { Downloads } from "@/components/downloads";
@@ -6,6 +7,7 @@ import { getCompleted, getCourseWithLessons } from "./data";
 
 export default async function CourseStart({ params }: PageProps<"/learn/[course]">) {
   const { course: slug } = await params;
+  if (slug === pythonCourse.slug) redirect(pythonPortalHref());
   const user = await requireUser(`/learn/${slug}`);
   const res = await getCourseWithLessons(slug);
   if (!res) notFound();

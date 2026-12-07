@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Generated paid Python lessons and local import artifacts.
+.python-course-private/

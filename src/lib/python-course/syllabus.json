@@ -1,0 +1,191 @@
+[
+  {
+    "number": 1,
+    "slug": "set-up-python-and-read-a-first-program",
+    "title": "Set up Python and read a first program",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 2,
+    "slug": "numbers-rounding-and-conversions",
+    "title": "Numbers, rounding and conversions",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 3,
+    "slug": "strings-slicing-and-formatting",
+    "title": "Strings, slicing and formatting",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 4,
+    "slug": "lists-tuples-dictionaries-and-sets",
+    "title": "Lists, tuples, dictionaries and sets",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 5,
+    "slug": "conditions-loops-and-comprehensions",
+    "title": "Conditions, loops and comprehensions",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 6,
+    "slug": "functions-scope-and-flexible-arguments",
+    "title": "Functions, scope and flexible arguments",
+    "group": "Foundations",
+    "browser": true
+  },
+  {
+    "number": 7,
+    "slug": "files-pathlib-and-csv",
+    "title": "Files, pathlib and CSV",
+    "group": "Building programs",
+    "browser": true
+  },
+  {
+    "number": 8,
+    "slug": "exceptions-debugging-and-logging",
+    "title": "Exceptions, debugging and logging",
+    "group": "Building programs",
+    "browser": true
+  },
+  {
+    "number": 9,
+    "slug": "imports-virtual-environments-and-jupyter",
+    "title": "Imports, virtual environments and Jupyter",
+    "group": "Building programs",
+    "browser": true
+  },
+  {
+    "number": 10,
+    "slug": "classes-dataclasses-and-services",
+    "title": "Classes, dataclasses and services",
+    "group": "Building programs",
+    "browser": true
+  },
+  {
+    "number": 11,
+    "slug": "testing-with-unittest",
+    "title": "Testing with unittest",
+    "group": "Building programs",
+    "browser": false
+  },
+  {
+    "number": 12,
+    "slug": "iterators-and-generators",
+    "title": "Iterators and generators",
+    "group": "Building programs",
+    "browser": true
+  },
+  {
+    "number": 13,
+    "slug": "decorators-closures-and-context-managers",
+    "title": "Decorators, closures and context managers",
+    "group": "Practical automation",
+    "browser": true
+  },
+  {
+    "number": 14,
+    "slug": "collections-timestamps-and-text-patterns",
+    "title": "Collections, timestamps and text patterns",
+    "group": "Practical automation",
+    "browser": true
+  },
+  {
+    "number": 15,
+    "slug": "json-sql-and-a-small-api-contract",
+    "title": "JSON, SQL and a small API contract",
+    "group": "Practical automation",
+    "browser": true
+  },
+  {
+    "number": 16,
+    "slug": "web-data-http-and-local-html-fixtures",
+    "title": "Web data, HTTP and local HTML fixtures",
+    "group": "Practical automation",
+    "browser": true
+  },
+  {
+    "number": 17,
+    "slug": "excel-workbooks-and-typed-reports",
+    "title": "Excel workbooks and typed reports",
+    "group": "Practical automation",
+    "browser": false
+  },
+  {
+    "number": 18,
+    "slug": "work-with-pdf-text-and-metadata",
+    "title": "Work with PDF text and metadata",
+    "group": "Practical automation",
+    "browser": false
+  },
+  {
+    "number": 19,
+    "slug": "images-and-batch-transformations",
+    "title": "Images and batch transformations",
+    "group": "Professional practice",
+    "browser": false
+  },
+  {
+    "number": 20,
+    "slug": "email-automation-without-accidental-sends",
+    "title": "Email automation without accidental sends",
+    "group": "Professional practice",
+    "browser": true
+  },
+  {
+    "number": 21,
+    "slug": "async-tasks-and-timeouts",
+    "title": "Async tasks and timeouts",
+    "group": "Professional practice",
+    "browser": false
+  },
+  {
+    "number": 22,
+    "slug": "type-hints-reusable-code-and-command-line-arguments",
+    "title": "Type hints, reusable code and command-line arguments",
+    "group": "Professional practice",
+    "browser": false
+  },
+  {
+    "number": 23,
+    "slug": "notebook-widgets-and-application-state",
+    "title": "Notebook widgets and application state",
+    "group": "Professional practice",
+    "browser": false
+  },
+  {
+    "number": 24,
+    "slug": "build-a-release-checklist",
+    "title": "Build a release checklist",
+    "group": "Professional practice",
+    "browser": true
+  },
+  {
+    "number": 25,
+    "slug": "station-route",
+    "title": "Station Route",
+    "group": "Portfolio projects",
+    "browser": false
+  },
+  {
+    "number": 26,
+    "slug": "operations-report-kit",
+    "title": "Operations Report Kit",
+    "group": "Portfolio projects",
+    "browser": false
+  },
+  {
+    "number": 27,
+    "slug": "local-incident-tracker",
+    "title": "Local Incident Tracker",
+    "group": "Portfolio projects",
+    "browser": false
+  }
+]

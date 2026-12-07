@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pythonPortalHref } from "@/lib/python-course/product";
 import { getProfile } from "@/lib/auth";
 import { BlogPresence } from "./blog-presence";
 import { MobileNav } from "./mobile-nav";
@@ -13,6 +14,7 @@ export async function SiteHeader({ locale, preference }: { locale: Locale; prefe
   const links = [
     { href: "/blog", label: text.blog },
     { href: "/courses", label: text.courses },
+    { href: pythonPortalHref(), label: "Python" },
     { href: "/linux-lab", label: text.linuxLab },
     ...(profile ? [{ href: "/account", label: text.myLearning }] : []),
     ...(profile?.is_admin ? [{ href: "/admin", label: text.admin }] : []),

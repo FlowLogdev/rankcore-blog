@@ -5,6 +5,7 @@ import { getUser, isEnrolled } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe } from "@/lib/stripe";
 import { grantEnrollment } from "@/lib/enroll";
+import { pythonCourse, pythonPortalHref } from "@/lib/python-course/product";
 import { SITE_URL } from "@/lib/site";
 import type { Course } from "@/lib/types";
 
@@ -23,12 +24,12 @@ export async function enrollAction(formData: FormData) {
     .eq("status", "published")
     .maybeSingle();
   const course = data as Pick<Course, "id" | "slug" | "title" | "subtitle" | "price_cents" | "currency" | "cover_image_url"> | null;
-  if (!course) redirect("/courses");
+  if (!course || (course.slug === pythonCourse.slug && course.price_cents <= 0)) redirect("/courses");
 
   const user = await getUser();
-  if (!user) redirect(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`);
+  if (!user || (course.slug === pythonCourse.slug && !user.email_confirmed_at)) redirect(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`);
 
-  if (await isEnrolled(user.id, course.id)) redirect(`/learn/${course.slug}`);
+  if (await isEnrolled(user.id, course.id)) redirect(course.slug === pythonCourse.slug ? pythonPortalHref() : `/learn/${course.slug}`);
 
   if (course.price_cents === 0) {
     await grantEnrollment(user.id, course.id, "free");
@@ -54,7 +55,7 @@ export async function enrollAction(formData: FormData) {
         },
       },
     ],
-    metadata: { user_id: user.id, course_id: course.id },
+    metadata: { user_id: user.id, course_id: course.id, course_slug: course.slug },
     payment_intent_data: { metadata: { user_id: user.id, course_id: course.id } },
     integration_identifier: integrationId(),
     success_url: `${SITE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,

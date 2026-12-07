@@ -4,20 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import type { lessons as simulatorLessons } from "./lessons";
 import { runnerFrame } from "./runtime";
 
-const progressKey = "rankcore:python:completed:v1";
-const draftKey = (day: number) => "rankcore:python:day:" + day;
+
 type RunState = "idle" | "loading" | "running" | "passed" | "review" | "error";
 
-function restoreDraft(day: number, starter: string) {
-  try { return localStorage.getItem(draftKey(day)) ?? starter; }
+function restoreDraft(key: string, starter: string) {
+  try { return localStorage.getItem(key) ?? starter; }
   catch { return starter; }
 }
 
-export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
+export function PythonWorkbench({ initialDay, lessons, paidUntil, standaloneKey }: {
   initialDay: number;
   lessons: typeof simulatorLessons;
   paidUntil: string | null;
+  standaloneKey?: string;
 }) {
+  const storagePrefix = standaloneKey ? `rankcore:python-course:${standaloneKey}:` : "rankcore:python:";
+  const progressKey = storagePrefix + "completed:v1";
   const [day, setDay] = useState(initialDay);
   const [code, setCode] = useState(lessons[initialDay].starter);
   const [completed, setCompleted] = useState<number[]>([]);
@@ -62,7 +64,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
     window.addEventListener("message", receive);
     frame.current?.contentWindow?.postMessage({ type: "hello" }, "*");
     const restore = requestAnimationFrame(() => {
-      setCode(restoreDraft(initialDay, lessons[initialDay].starter));
+      setCode(restoreDraft(storagePrefix + "day:" + initialDay, lessons[initialDay].starter));
       try {
         const saved: unknown = JSON.parse(localStorage.getItem(progressKey) ?? "[]");
         if (Array.isArray(saved)) {
@@ -76,7 +78,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
       cancelAnimationFrame(restore);
       window.clearTimeout(pending.current?.timer);
     };
-  }, [initialDay, lessons]);
+  }, [initialDay, lessons, progressKey, storagePrefix]);
 
   useEffect(() => {
     if (!paidUntil) return;
@@ -93,7 +95,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
     if (!completed.length) return;
     try { localStorage.setItem(progressKey, JSON.stringify(completed)); }
     catch { /* Progress remains available for this visit. */ }
-  }, [completed]);
+  }, [completed, progressKey]);
 
   function stop(message: string) {
     frame.current?.contentWindow?.postMessage({ type: "stop" }, "*");
@@ -104,7 +106,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
   }
 
   function updateCode(value: string) {
-    try { localStorage.setItem(draftKey(day), value); }
+    try { localStorage.setItem(storagePrefix + "day:" + day, value); }
     catch { /* The editor remains usable without browser storage. */ }
     setCode(value);
   }
@@ -112,7 +114,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
   function choose(index: number) {
     if (pending.current) stop("");
     setDay(index);
-    setCode(restoreDraft(index, lessons[index].starter));
+    setCode(restoreDraft(storagePrefix + "day:" + index, lessons[index].starter));
     setStdin("");
     setOutput("");
     setState("idle");
@@ -150,6 +152,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
       <iframe ref={frame} title="Isolated Python runtime" sandbox="allow-scripts" srcDoc={runnerFrame} hidden aria-hidden="true"
         onLoad={(event) => event.currentTarget.contentWindow?.postMessage({ type: "hello" }, "*")} />
       <div className="card p-5">
+        {!standaloneKey && <>
         <div className="flex items-center justify-between gap-3">
           <label htmlFor="python-day" className="font-semibold">Lesson</label>
           <span className="text-sm text-muted">{completed.length} of {lessons.length} complete</span>
@@ -160,14 +163,15 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
             <option key={title} value={index}>Day {index + 1} · {title}{completed.includes(index) ? " ✓" : ""}</option>
           ))}
         </select>
+        </>}
         <h2 className="mt-6 text-2xl">{lesson.title}</h2>
         <p className="mt-3 text-sm text-muted">{lesson.task}</p>
         <p className="mt-4 text-sm text-muted">Expected output</p>
         <pre className="mt-1 whitespace-pre-wrap rounded-md bg-bg px-3 py-2 text-sm text-blue">{lesson.expected}</pre>
-        <div className="mt-5 flex flex-wrap justify-between gap-2">
+        {!standaloneKey && <div className="mt-5 flex flex-wrap justify-between gap-2">
           <button type="button" className="btn btn-ghost disabled:opacity-40" disabled={day === 0} onClick={() => choose(day - 1)}>Previous</button>
           <button type="button" className="btn btn-ghost disabled:opacity-40" disabled={day === lessons.length - 1} onClick={() => choose(day + 1)}>Next</button>
-        </div>
+        </div>}
       </div>
       <div className="card min-w-0 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -198,7 +202,7 @@ export function PythonWorkbench({ initialDay, lessons, paidUntil }: {
           <p role="status" className={state === "passed" ? "text-sm text-emerald-300" : "text-sm text-muted"}>{status}</p>
         </div>
         <pre aria-label="Program output" className="mt-2 min-h-20 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-bg p-3 text-sm">{output || "Run your code to see the result."}</pre>
-        <p className="mt-3 text-xs text-muted">Drafts and progress are saved in this browser. Projects that need a live server or database use local examples here.</p>
+        <p className="mt-3 text-xs text-muted">{standaloneKey ? "Your code draft is saved in this browser." : "Drafts and progress are saved in this browser. Projects that need a live server or database use local examples here."}</p>
       </div>
     </section>
   );
