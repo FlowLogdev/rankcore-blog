@@ -71,4 +71,3 @@ export default async function PythonSimulator({ searchParams }: PageProps<"/pyth
     </div>
   );
 }
-
