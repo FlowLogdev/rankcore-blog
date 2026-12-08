@@ -33,6 +33,15 @@ export default async function PythonSimulator({ searchParams }: PageProps<"/pyth
       <p className="mt-3 max-w-2xl text-muted">
         {enabled ? "Practice Python with 30 hands-on exercises in your browser." : "Learn Python with 30 free, hands-on exercises. Edit and run your code right in this browser."}
       </p>
+      <section className="card mt-6 flex max-w-3xl flex-wrap items-center justify-between gap-4 p-4" aria-labelledby="external-python-course">
+        <div>
+          <h2 id="external-python-course" className="text-lg font-semibold">30 Days of Python</h2>
+          <p className="mt-1 text-sm text-muted">Follow Asabeneh Yetayeh’s free lessons and practice here as you go.</p>
+        </div>
+        <a className="btn btn-ghost" href="https://github.com/Asabeneh/30-Days-Of-Python" target="_blank" rel="noopener noreferrer">
+          Open course on GitHub (new tab)
+        </a>
+      </section>
       {canRun ? <>
         {enabled && (
           <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -62,3 +71,4 @@ export default async function PythonSimulator({ searchParams }: PageProps<"/pyth
     </div>
   );
 }
+
