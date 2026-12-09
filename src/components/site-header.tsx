@@ -21,7 +21,7 @@ export async function SiteHeader({ locale, preference }: { locale: Locale; prefe
   return (
     <header className="sticky top-0 z-20 border-b border-[#242c3b] bg-[#090c13eb] backdrop-blur-lg">
       <div className="shell flex h-[68px] items-center justify-between gap-2 xl:gap-4">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-[1.2rem] font-bold tracking-[-.06em]" aria-label={text.blogHome}>
+        <Link href="/#top" className="inline-flex items-center gap-2.5 text-[1.2rem] font-bold tracking-[-.06em]" aria-label={text.blogHome}>
           <span className="brand-mark" aria-hidden="true" />
           <span>
             RankCore<span className="text-blue">.AI</span>
