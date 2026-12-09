@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BlogTopicNav } from "@/components/blog-topic-nav";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PostCard } from "@/components/cards";
 import { getBlogLanguage } from "@/lib/localization/server";
@@ -33,6 +34,7 @@ export default async function Home() {
             <Link href="/blog" className="btn">{text.readBlog} →</Link>
             <Link href="/courses" className="btn btn-ghost">{text.browseCourses}</Link>
           </div>
+          <BlogTopicNav locale={locale} />
         </div>
       </section>
 

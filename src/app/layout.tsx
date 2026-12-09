@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: "%s · RankCore.AI" },
   description:
-    "Guides, video lessons and online courses on AI, SEO and growth from RankCore.AI.",
+    "Learn Linux, Python, coding, Kubernetes, AWS, and AI with RankCore AI tutorials, courses, and labs. Explore Claude, ChatGPT, and Gemini.",
   openGraph: { siteName: SITE_NAME, type: "website" },
   alternates: { canonical: "/" },
 };
