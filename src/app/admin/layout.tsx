@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     { href: "/admin/linux-lab", label: "Book codes" },
     { href: "/admin/comments", label: "Comments" },
     { href: "/admin/students", label: "Students & sales" },
+    { href: "/admin/free-lab", label: "Free Coding Lab" },
   ];
   return (
     <div className="shell py-8">
