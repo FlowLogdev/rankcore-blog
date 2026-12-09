@@ -21,13 +21,14 @@ export async function SiteHeader({ locale, preference }: { locale: Locale; prefe
   return (
     <header className="sticky top-0 z-20 border-b border-[#242c3b] bg-[#090c13eb] backdrop-blur-lg">
       <div className="shell flex h-[68px] items-center justify-between gap-2 xl:gap-4">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-[1.2rem] font-bold tracking-[-.06em]" aria-label={text.blogHome}>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Use native fragment scrolling for repeated logo clicks. */}
+        <a href="/#top" className="inline-flex items-center gap-2.5 text-[1.2rem] font-bold tracking-[-.06em]" aria-label={text.blogHome}>
           <span className="brand-mark" aria-hidden="true" />
           <span>
             RankCore<span className="text-blue">.AI</span>
             <span className="ml-2 hidden text-xs font-semibold tracking-normal text-muted 2xl:inline">{text.blogAndAcademy}</span>
           </span>
-        </Link>
+        </a>
         <nav aria-label={text.main} className="hidden items-center gap-4 text-[.9rem] xl:gap-8 text-[#c3ccdf] xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-blue">{l.label}</Link>
