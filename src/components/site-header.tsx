@@ -4,6 +4,7 @@ import { BlogPresence } from "./blog-presence";
 import { MobileNav } from "./mobile-nav";
 import { LanguagePicker } from "./language-picker";
 import { messages } from "@/lib/localization/messages";
+import { MAIN_SITE } from "@/lib/site";
 import type { Locale } from "@/lib/localization/locale";
 import { SocialLinks } from "./social-links";
 
@@ -15,6 +16,7 @@ export async function SiteHeader({ locale, preference }: { locale: Locale; prefe
     { href: "/courses", label: text.courses },
     { href: "https://labs.rankcore.ai/", label: { en: "Free Coding Lab", es: "Laboratorio gratuito", pt: "Laboratório gratuito" }[locale] },
     { href: "/linux-lab", label: text.linuxLab },
+    { href: MAIN_SITE, label: text.companySite },
     ...(profile ? [{ href: "/account", label: text.myLearning }] : []),
     ...(profile?.is_admin ? [{ href: "/admin", label: text.admin }] : []),
   ];

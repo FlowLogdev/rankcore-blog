@@ -30,6 +30,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/stripe/webhook|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
+    // Feeds stay out of session refresh so a Set-Cookie cannot block caching.
+    "/((?!_next/static|_next/image|api/stripe/webhook|favicon.ico|robots.txt|sitemap.xml|rss\\.xml|feed\\.xml|feed$|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
   ],
 };

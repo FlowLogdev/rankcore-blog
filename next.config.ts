@@ -29,11 +29,17 @@ const nextConfig: NextConfig = {
     }];
   },
   async rewrites() {
-    return { beforeFiles: [{
-      source: "/",
-      has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
-      destination: "/linux-simulator",
-    }] };
+    return {
+      beforeFiles: [{
+        source: "/",
+        has: [{ type: "host", value: "linux\\.simulator\\.rankcore\\.ai" }],
+        destination: "/linux-simulator",
+      }],
+      afterFiles: [
+        { source: "/feed.xml", destination: "/rss.xml" },
+        { source: "/feed", destination: "/rss.xml" },
+      ],
+    };
   },
   async headers() {
     return [
