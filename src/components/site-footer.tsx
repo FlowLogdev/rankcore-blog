@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { messages } from "@/lib/localization/messages";
 import type { Locale } from "@/lib/localization/locale";
-import { MAIN_SITE } from "@/lib/site";
+import { FEED_PATH, MAIN_SITE } from "@/lib/site";
 import { SocialLinks } from "./social-links";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
@@ -18,10 +18,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <div className="grid gap-2">
           <Link href="/blog" className="hover:text-blue">{text.blog}</Link>
+          <a href={FEED_PATH} className="hover:text-blue" type="application/rss+xml">{text.rssFeed}</a>
           <Link href="/courses" className="hover:text-blue">{text.courses}</Link>
           <Link href="/account" className="hover:text-blue">{text.myLearning}</Link>
         </div>
         <div className="grid gap-2">
+          <a href={MAIN_SITE} className="hover:text-blue">{text.companySite}</a>
           <a href={MAIN_SITE} className="hover:text-blue">rankcore.ai</a>
           <a href={`${MAIN_SITE}/privacy.html`} className="hover:text-blue">{text.privacy}</a>
           <a href={`${MAIN_SITE}/refund.html`} className="hover:text-blue">{text.refunds}</a>

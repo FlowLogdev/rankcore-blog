@@ -1,6 +1,8 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 export const SITE_NAME = "RankCore.AI Blog & Academy";
 export const MAIN_SITE = "https://rankcore.ai";
+/** Canonical feed. /feed.xml and /feed rewrite here. */
+export const FEED_PATH = "/rss.xml";
 
 export function formatPrice(cents: number, currency = "usd") {
   if (cents === 0) return "Free";
