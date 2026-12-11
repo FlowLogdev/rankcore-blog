@@ -1,8 +1,7 @@
-import { MAIN_SITE } from "@/lib/site";
-
 /**
  * Facebook's share link redirects to this page URL (no vanity slug).
  * Tracking parameters from the share redirect are omitted.
+ * JSON-LD sameAs lives in structured-data.ts so profiles without icons stay out of this row.
  */
 export const SOCIAL_LINKS = [
   {
@@ -24,10 +23,3 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 export type SocialName = (typeof SOCIAL_LINKS)[number]["name"];
-
-export const organizationEntity = {
-  "@type": "Organization" as const,
-  name: "RankCore AI LLC",
-  url: MAIN_SITE,
-  sameAs: SOCIAL_LINKS.map((link) => link.href),
-};

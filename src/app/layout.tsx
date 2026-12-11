@@ -8,7 +8,7 @@ import { FEED_PATH, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getBlogLanguage } from "@/lib/localization/server";
 import { messages } from "@/lib/localization/messages";
 import { locales } from "@/lib/localization/locale";
-import { organizationEntity } from "@/lib/social";
+import { siteGraphJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,12 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:text-bg focus:p-2">
           {text.skip}
         </a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({ "@context": "https://schema.org", ...organizationEntity }).replace(/</g, "\\u003c"),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteGraphJsonLd }} />
         <SiteHeader locale={locale} preference={preference} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter locale={locale} />

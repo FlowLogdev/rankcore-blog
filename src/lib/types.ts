@@ -17,6 +17,8 @@ export type Post = {
   attachments: import("./embeds").Attachment[];
   status: "draft" | "published";
   published_at: string | null;
+  /** Profile that created the post. Public readers cannot load that profile's name. */
+  author_id: string | null;
   created_at: string;
   updated_at: string;
 };
