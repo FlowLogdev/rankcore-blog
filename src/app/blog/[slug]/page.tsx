@@ -6,7 +6,7 @@ import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { PublishedTime } from "@/components/published-time";
 import { SITE_URL } from "@/lib/site";
-import { organizationEntity } from "@/lib/social";
+import { authorFromPost, blogPostingJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { getBlogLanguage } from "@/lib/localization/server";
 import { messages } from "@/lib/localization/messages";
 import { getTranslator } from "@/lib/localization/content";
@@ -29,6 +29,21 @@ async function getPost(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("posts").select("*").eq("slug", slug).maybeSingle();
   return data as Post | null;
+}
+
+/** Prefer a name already on the post. Profile names are only visible when RLS allows the read. */
+async function resolveAuthor(post: Post) {
+  const present = authorFromPost(post);
+  if (present || !post.author_id) return present;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("profiles").select("full_name").eq("id", post.author_id).maybeSingle();
+    if (error) return null;
+    const name = data?.full_name?.trim();
+    return name ? { name } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
@@ -56,10 +71,11 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const profilePromise = getProfile();
   const post = await postPromise;
   if (!post) notFound();
-  const [profile, reactions, language] = await Promise.all([
+  const [profile, reactions, language, author] = await Promise.all([
     profilePromise,
     post.status === "published" ? getReactionSnapshot(post.id) : Promise.resolve(null),
     getBlogLanguage(),
+    resolveAuthor(post),
   ]);
   const locale = post.status === "published" ? language.locale : "en";
   const text = messages[locale];
@@ -69,22 +85,20 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     .filter((a) => a.url)
     .map((a) => ({ ...a, href: `${a.url}?download=${encodeURIComponent(a.name)}` }));
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
+  const jsonLd = blogPostingJsonLd({
     headline: post.title,
     description: post.excerpt,
     datePublished: post.published_at,
     dateModified: post.updated_at,
-    image: post.cover_image_url ?? undefined,
+    image: post.cover_image_url,
     url: `${SITE_URL}/blog/${post.slug}`,
-    publisher: organizationEntity,
-  };
+    author,
+  });
 
   const ragGuide = RAG_GUIDES.has(post.slug);
   const article = (
     <article className="shell post-page max-w-3xl pt-14">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       {post.status !== "published" ? (
         <p className="mb-6 rounded-md border border-yellow-700 bg-yellow-950/40 px-3 py-2 text-sm text-yellow-200">Draft preview — only admins can see this.</p>
       ) : null}

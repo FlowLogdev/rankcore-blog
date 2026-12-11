@@ -9,7 +9,7 @@ import { getTranslator } from "@/lib/localization/content";
 import { Markdown } from "@/components/markdown";
 import { StreamPlayer } from "@/components/stream-player";
 import { formatDuration, formatPrice, SITE_URL } from "@/lib/site";
-import { organizationEntity } from "@/lib/social";
+import { organizationEntity, serializeJsonLd } from "@/lib/structured-data";
 import type { Course, Lesson } from "@/lib/types";
 import { AGENTIC_AI_ROADMAP_SLUG, ENCRYPTION_EBOOK_SLUG, RAG_COURSE_DESCRIPTION, RAG_COURSE_SLUG } from "@/lib/academy-products";
 import { pythonSimulatorEnabled } from "@/lib/python-simulator";
@@ -82,7 +82,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
 
   return (
     <div className="shell py-14">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       {sp.canceled && (
         <p className="mb-6 rounded-md border border-line bg-panel px-4 py-3 text-sm text-muted">{text.checkoutCanceled}</p>
       )}
