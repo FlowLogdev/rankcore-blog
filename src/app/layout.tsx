@@ -24,6 +24,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const text = messages[locale];
   return (
     <html lang={locales[locale].tag} className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <meta name="business-profile-verification" content="eplqKNUwx6ZZ2rqjwHnR7k2K6pqRjeDACsOWcJQgxMQ" />
+      </head>
       <body className="min-h-full flex flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:text-bg focus:p-2">
           {text.skip}
