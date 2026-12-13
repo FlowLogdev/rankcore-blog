@@ -1,12 +1,12 @@
 import { getUser } from "@/lib/auth";
 import { currentPass, fulfillSimulator } from "@/lib/linux-simulator/access";
 import { distros } from "@/lib/linux-simulator/product";
-import { LabTerminal } from "../linux-lab/terminal";
+import { LinuxLabCatalog } from "./lab-catalog";
 import { HostedTerminal } from "./hosted-terminal";
 
 export const metadata = {
   title: "Free Linux Lab | RankCore AI",
-  description: "Practice Linux in your browser with a real shell, eight guided exercises, and instant checks. Free and open to everyone.",
+  description: "Practice Linux in your browser with a real shell, guided learning paths, and instant checks. Free and open to everyone.",
   alternates: { canonical: "https://linux.simulator.rankcore.ai" },
 };
 
@@ -30,15 +30,15 @@ export default async function LinuxSimulator({ searchParams }: PageProps<"/linux
       <header>
         <h1 className="text-4xl sm:text-5xl">Free Linux Lab</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">
-          Use a real Linux shell in your browser. Follow eight guided exercises with instant checks, or type your own commands and explore.
+          Learn Linux by running commands in a real browser terminal. Pick a guided exercise, check your work, or explore the open shell.
         </p>
         <p className="mt-3 max-w-2xl text-sm text-muted">
           Free to use anytime. The Buildroot guest runs on your device with BusyBox commands.
-          It starts fresh on reload. Internet access and package installation are unavailable in this guest.
+          Guest files reset on reload. Lab completions are saved in this browser.
         </p>
       </header>
 
-      <LabTerminal />
+      <LinuxLabCatalog selected={typeof query.lab === "string" ? query.lab : undefined} />
 
       {user && checkoutId && (
         <p role="status" className="mt-6 text-blue">

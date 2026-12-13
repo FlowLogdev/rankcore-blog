@@ -43,7 +43,7 @@ export default async function LinuxLab({
       <section className="card mb-8 flex flex-wrap items-center justify-between gap-4 p-5" aria-label="Free Linux Lab">
         <div>
           <h2 className="text-2xl">Free Linux Lab</h2>
-          <p className="mt-1 text-sm text-muted">Open the browser terminal and practice with eight guided exercises.</p>
+          <p className="mt-1 text-sm text-muted">Open the browser terminal or choose a guided exercise from the free lab catalog.</p>
         </div>
         <Link className="btn" href="/linux-simulator">Open the free Linux Lab</Link>
       </section>
