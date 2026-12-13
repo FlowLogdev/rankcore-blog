@@ -41,9 +41,9 @@ async function binary(name: string, signal: AbortSignal) {
   return r.arrayBuffer();
 }
 export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" }: {
-  expires: string;
+  expires?: string;
   accessEndpoint?: string;
-}) {
+} = {}) {
   const screen = useRef<HTMLDivElement>(null),
     vm = useRef<VM | null>(null),
     tty = useRef<Terminal | null>(null);
@@ -60,6 +60,8 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
     [now, setNow] = useState(0);
   const task = exercises[index];
   useEffect(() => {
+    if (!run) return;
+    const expiresAt = expires ? Date.parse(expires) : Infinity;
     let closed = false,
       observer: ResizeObserver | undefined,
       guest: VM | undefined,
@@ -138,7 +140,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
           }
         });
         term.onData((text) => {
-          if (Date.now() >= Date.parse(expires)) stop();
+          if (Date.now() >= expiresAt) stop();
           else if (!closed) machine.serial0_send(text);
         });
       } catch (e) {
@@ -160,7 +162,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
       setStatus("Access ended. Return to the access page to continue.");
     };
     const checkAccess = async () => {
-      if (Date.now() >= Date.parse(expires)) {
+      if (Date.now() >= expiresAt) {
         stop();
         return;
       }
@@ -172,9 +174,11 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
       }
     };
     // Check the absolute expiry on each tick; a long setTimeout would overflow after 24.8 days.
-    const interval = setInterval(checkAccess, 15000);
-    window.addEventListener("focus", checkAccess);
-    void checkAccess();
+    const interval = expires ? setInterval(checkAccess, 15000) : undefined;
+    if (expires) {
+      window.addEventListener("focus", checkAccess);
+      void checkAccess();
+    }
     void start();
     return () => {
       closed = true;
@@ -253,46 +257,53 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
           <span className="font-mono text-sm text-[#99f0c4]">
             Buildroot / ttyS0
           </span>
-          <span role="status" className="text-sm text-muted">
-            {status}
-          </span>
+          {run > 0 && <span role="status" className="text-sm text-muted">{status}</span>}
         </div>
-        <div
-          ref={screen}
-          aria-label="Interactive Linux serial terminal"
-          className="h-[390px] p-3 sm:h-[480px]"
-        />
-        <div className="flex flex-wrap gap-2 border-t border-line px-3 py-2">
-          {[
-            ["Ctrl+C", "\x03"],
-            ["Tab", "\t"],
-            ["Up", "\x1b[A"],
-            ["Enter", "\r"],
-          ].map(([label, key]) => (
-            <button
-              key={label}
-              disabled={!ready}
-              onClick={() => {
-                vm.current?.serial0_send(key);
-                tty.current?.focus();
-              }}
-              className="btn btn-ghost !min-h-8 !px-3 !py-1"
-            >
-              {label}
-            </button>
-          ))}
-          <button
-            className="ml-auto px-2 text-sm text-muted"
-            disabled={expired}
-            onClick={reset}
-          >
-            Restart guest
-          </button>
-        </div>
+        {run === 0 ? (
+          <div className="grid min-h-64 place-content-center gap-4 p-6 text-center">
+            <button className="btn mx-auto" onClick={() => setRun(1)}>Start Linux terminal</button>
+            <p className="text-sm text-muted">Try <code>pwd</code> and <code>ls</code> when the shell is ready.</p>
+          </div>
+        ) : (
+          <>
+            <div
+              ref={screen}
+              aria-label="Interactive Linux serial terminal"
+              className="h-[390px] p-3 sm:h-[480px]"
+            />
+            <div className="flex flex-wrap gap-2 border-t border-line px-3 py-2">
+              {[
+                ["Ctrl+C", "\x03"],
+                ["Tab", "\t"],
+                ["Up", "\x1b[A"],
+                ["Enter", "\r"],
+              ].map(([label, key]) => (
+                <button
+                  key={label}
+                  disabled={!ready}
+                  onClick={() => {
+                    vm.current?.serial0_send(key);
+                    tty.current?.focus();
+                  }}
+                  className="btn btn-ghost !min-h-8 !px-3 !py-1"
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                className="ml-auto px-2 text-sm text-muted"
+                disabled={expired}
+                onClick={reset}
+              >
+                Restart guest
+              </button>
+            </div>
+          </>
+        )}
       </div>
       <aside className="card grid gap-4 p-5">
         <div className="flex justify-between gap-3 text-sm">
-          <span className="text-muted">Exam practice</span>
+          <span className="text-muted">Guided exercises</span>
           <strong>
             {passed.length} / {exercises.length} passed
           </strong>
