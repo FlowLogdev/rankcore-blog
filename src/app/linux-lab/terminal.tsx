@@ -67,7 +67,7 @@ export function LabTerminal({
     [passed, setPassed] = useState<number[]>([]);
   const [feedback, setFeedback] = useState(""),
     [checking, setChecking] = useState(false),
-    [run, setRun] = useState(0);
+    [run, setRun] = useState(lesson || playground ? 1 : 0);
   const [end, setEnd] = useState<number | null>(null),
     [now, setNow] = useState(0);
   const task = lesson ?? exercises[index];
