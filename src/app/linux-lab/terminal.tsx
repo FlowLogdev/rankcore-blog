@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
+import type { LabExercise } from "@/lib/linux-lab/catalog";
 import { exercises, setupLab } from "@/lib/linux-lab/exercises";
 
 type VM = {
@@ -40,10 +41,21 @@ async function binary(name: string, signal: AbortSignal) {
     throw new Error("A lab component is unavailable. Please reload and retry.");
   return r.arrayBuffer();
 }
-export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" }: {
+export function LabTerminal({
+  expires,
+  accessEndpoint = "/api/linux-lab/access",
+  lesson,
+  playground = false,
+  setup,
+  onComplete,
+}: {
   expires?: string;
   accessEndpoint?: string;
-} = {}) {
+  lesson?: LabExercise;
+  playground?: boolean;
+  setup?: string;
+  onComplete?: () => void;
+}) {
   const screen = useRef<HTMLDivElement>(null),
     vm = useRef<VM | null>(null),
     tty = useRef<Terminal | null>(null);
@@ -58,7 +70,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
     [run, setRun] = useState(0);
   const [end, setEnd] = useState<number | null>(null),
     [now, setNow] = useState(0);
-  const task = exercises[index];
+  const task = lesson ?? exercises[index];
   useEffect(() => {
     if (!run) return;
     const expiresAt = expires ? Date.parse(expires) : Infinity;
@@ -126,7 +138,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
           tail = (tail + char).slice(-32);
           if (!seeded && tail.endsWith("~% ")) {
             seeded = true;
-            machine.serial0_send(setupLab + "\n");
+            machine.serial0_send([setupLab, setup].filter(Boolean).join("; ") + "\n");
           } else if (
             seeded &&
             !booted &&
@@ -191,7 +203,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
       vm.current = null;
       tty.current = null;
     };
-  }, [expires, run, accessEndpoint]);
+  }, [expires, run, accessEndpoint, setup]);
   useEffect(() => {
     if (!end) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -221,6 +233,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
         if (!result) continue;
         if (result === "PASS") {
           setPassed((p) => (p.includes(index) ? p : [...p, index]));
+          onComplete?.();
           setFeedback("Passed. The guest filesystem matches the task.");
         } else
           setFeedback(
@@ -238,7 +251,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
   function reset() {
     if (
       !confirm(
-        "Restart Linux? This clears this guest's files and your current score.",
+        expires ? "Restart Linux? This clears the guest files and your current score." : "Restart Linux? This clears the guest files.",
       )
     )
       return;
@@ -251,7 +264,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
     setRun((r) => r + 1);
   }
   return (
-    <section className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <section className={playground ? "mt-6" : "mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"}>
       <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-[#080d14]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3">
           <span className="font-mono text-sm text-[#99f0c4]">
@@ -301,33 +314,35 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
           </>
         )}
       </div>
-      <aside className="card grid gap-4 p-5">
-        <div className="flex justify-between gap-3 text-sm">
-          <span className="text-muted">Guided exercises</span>
-          <strong>
-            {passed.length} / {exercises.length} passed
-          </strong>
-        </div>
-        <label className="field">
-          Task
-          <select
-            className="input"
-            value={index}
-            disabled={checking}
-            onChange={(e) => {
-              setIndex(Number(e.target.value));
-              setHint(false);
-              setFeedback("");
-            }}
-          >
-            {exercises.map((x, i) => (
-              <option key={x.title} value={i}>
-                {i + 1}. {x.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <h2 className="text-2xl">{task.area}</h2>
+      {!playground && <aside className={lesson ? "card order-first grid gap-4 p-5 lg:order-none" : "card grid gap-4 p-5"}>
+        {!lesson && <>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="text-muted">Guided exercises</span>
+            <strong>
+              {passed.length} / {exercises.length} passed
+            </strong>
+          </div>
+          <label className="field">
+            Task
+            <select
+              className="input"
+              value={index}
+              disabled={checking}
+              onChange={(e) => {
+                setIndex(Number(e.target.value));
+                setHint(false);
+                setFeedback("");
+              }}
+            >
+              {exercises.map((x, i) => (
+                <option key={x.title} value={i}>
+                  {i + 1}. {x.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>}
+        <h2 className="text-2xl">{lesson ? "Instructions" : task.area}</h2>
         <p>{task.task}</p>
         <button
           className="btn"
@@ -350,7 +365,7 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
           </button>
         )}
         {hint && !end && <p className="text-sm text-muted">{task.hint}</p>}
-        <div className="border-t border-line pt-4">
+        {!lesson && <div className="border-t border-line pt-4">
           {end ? (
             <p aria-live="off">
               {timedOut
@@ -374,8 +389,8 @@ export function LabTerminal({ expires, accessEndpoint = "/api/linux-lab/access" 
               Start 20-minute timed practice
             </button>
           )}
-        </div>
-      </aside>
+        </div>}
+      </aside>}
     </section>
   );
 }
