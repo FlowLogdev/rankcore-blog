@@ -12,7 +12,7 @@ import { LabTerminal } from "./terminal";
 export const metadata = {
   title: "Linux practice lab | RankCore Handbook",
   description:
-    "Redeem your handbook code and practice in a real browser-based Linux guest.",
+    "Open the free Linux Lab or purchase and access the Linux Command Handbook.",
 };
 
 export default async function LinuxLab({
@@ -40,6 +40,13 @@ export default async function LinuxLab({
     : null;
   return (
     <div className="shell py-10 sm:py-14">
+      <section className="card mb-8 flex flex-wrap items-center justify-between gap-4 p-5" aria-label="Free Linux Lab">
+        <div>
+          <h2 className="text-2xl">Free Linux Lab</h2>
+          <p className="mt-1 text-sm text-muted">Open the browser terminal and practice with eight guided exercises.</p>
+        </div>
+        <Link className="btn" href="/linux-simulator">Open the free Linux Lab</Link>
+      </section>
       {!expires && price ? (
         <section className="grid items-center gap-6 border-b border-line pb-8 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-9">
           <Image
@@ -160,9 +167,6 @@ export default async function LinuxLab({
         </section>
       )}
       <HandbookDownloads books={books} />
-      <p className="mt-6 text-sm text-muted">
-        <Link href="/linux-simulator" className="text-blue underline">Explore the Linux Simulator</Link>
-      </p>
       <p className="mt-6 text-xs text-muted">
         Guest powered by{" "}
         <a href="https://github.com/copy/v86" className="underline">
