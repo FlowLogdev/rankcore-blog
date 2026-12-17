@@ -14,7 +14,7 @@ export default function RefundPolicyPage() {
     <article className="shell max-w-3xl py-14">
       <p className="eyebrow mb-3">Policy</p>
       <h1 className="text-balance text-4xl sm:text-5xl md:text-6xl">No Refunds on Digital Products</h1>
-      <p className="mt-4 text-sm font-medium text-muted">Last updated: December 2, 2026</p>
+      <p className="mt-4 text-sm font-medium text-muted">Last updated: December 17, 2026</p>
 
       <div className={`${digitalRefundSurface} mt-8 rounded-xl p-5 sm:p-7`} role="note">
         <p className="text-lg font-bold leading-snug sm:text-2xl">
@@ -25,16 +25,12 @@ export default function RefundPolicyPage() {
       <div className="prose prose-rc mt-10 max-w-none break-words prose-headings:tracking-tight prose-a:underline-offset-2">
         <h2>This policy covers digital products only</h2>
         <p>
-          This policy applies to digital products sold on this site. That includes courses, the Linux Command Handbook PDF, browser lab access and codes, and any other paid digital content or access.
-        </p>
-        <p>
-          Services and subscriptions sold on <a href="https://rankcore.ai">rankcore.ai</a> are governed by{" "}
-          <a href="https://rankcore.ai/refund.html">https://rankcore.ai/refund.html</a>.
+          This policy applies to digital products purchased on blog.rankcore.ai, including downloadable ebooks and files, paid courses, and other paid digital access.
         </p>
 
         <h2>Sales are final</h2>
         <p>
-          When you buy a digital product, access is delivered immediately. That includes course access, the handbook PDF, and browser lab access or a lab code. Because access is delivered immediately, the sale is final and non-refundable.
+          Downloads and paid access are available immediately after purchase. Sales are final and non-refundable, subject to the exceptions below.
         </p>
 
         <h2>Use free previews first</h2>
@@ -55,7 +51,7 @@ export default function RefundPolicyPage() {
 
         <h2>Access problems</h2>
         <p>
-          If you cannot open something you already purchased, contact <a href="mailto:support@rankcore.ai">support@rankcore.ai</a>. Access problems are fixed by support, not refunded.
+          If you cannot open something you already purchased, contact <a href="mailto:support@rankcore.ai">support@rankcore.ai</a>. Support can help you restore your access.
         </p>
 
         <h2>Chargebacks</h2>
