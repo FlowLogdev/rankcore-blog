@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [{
+      source: "/:refundPath(refund|refunds|refund\\.html|refunds\\.html)",
+      destination: "/refund-policy",
+      permanent: true,
+    }, {
       source: "/courses/rag-from-your-first-search-to-production-ai",
       destination: "/courses/rag",
       permanent: true,

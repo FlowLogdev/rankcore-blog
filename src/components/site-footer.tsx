@@ -26,8 +26,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <a href={MAIN_SITE} className="hover:text-blue">{text.companySite}</a>
           <a href={MAIN_SITE} className="hover:text-blue">rankcore.ai</a>
           <a href={`${MAIN_SITE}/privacy.html`} className="hover:text-blue">{text.privacy}</a>
-          <a href={`${MAIN_SITE}/refund.html`} className="hover:text-blue">{text.refunds}</a>
-          <Link href="/refund-policy" className="hover:text-blue">{text.digitalPolicy}</Link>
+          <Link href="/refund-policy" className="hover:text-blue">{text.refundPolicy}</Link>
         </div>
       </div>
       <div className="shell border-t border-line py-5 pb-24 text-xs text-muted md:pb-5">© {new Date().getFullYear()} RankCore AI LLC</div>
