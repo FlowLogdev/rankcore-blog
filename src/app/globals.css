@@ -62,8 +62,8 @@ h1, h2, h3 { letter-spacing: -0.04em; line-height: 1.08; font-weight: 650; }
 textarea.input { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; }
 
 .brand-mark {
-  flex: none; width: 34px; height: 34px;
-  background: url('/rankcore-hero.jpg') 54% 10% / 59px 59px no-repeat;
+  flex: none; width: 36px; height: 36px;
+  background: url('/rankcore-mark.png') center / contain no-repeat;
   mix-blend-mode: lighten;
 }
 
