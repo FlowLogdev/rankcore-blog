@@ -33,6 +33,7 @@ export default async function Home() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/blog" className="btn">{text.readBlog} →</Link>
             <Link href="/courses" className="btn btn-ghost">{text.browseCourses}</Link>
+            <Link href="https://academy.rankcore.ai/" className="btn btn-ghost">{({ en: "RankCore AI Academy", es: "Academia RankCore AI", pt: "Academia RankCore AI" })[locale]}</Link>
           </div>
           <BlogTopicNav locale={locale} />
         </div>
