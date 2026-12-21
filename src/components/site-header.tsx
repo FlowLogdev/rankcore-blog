@@ -14,6 +14,7 @@ export async function SiteHeader({ locale, preference }: { locale: Locale; prefe
   const links = [
     { href: "/blog", label: text.blog },
     { href: "/courses", label: text.courses },
+    { href: "https://academy.rankcore.ai/", label: { en: "Academy", es: "Academia", pt: "Academia" }[locale] },
     { href: "https://labs.rankcore.ai/", label: { en: "Free Coding Lab", es: "Laboratorio gratuito", pt: "Laboratório gratuito" }[locale] },
     { href: "/linux-lab", label: text.linuxLab },
     { href: MAIN_SITE, label: text.companySite },
